@@ -23,7 +23,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Selection mode on the Downloads page (`docs/DESIGN_SYSTEM.md` §6 "Downloads", Selection): a long press selects, a
- * tap then selects or deselects, and the top bar selects all or leaves selection mode.
+ * tap then selects or deselects, the top bar selects all or leaves selection mode, and the floating toolbar acts on
+ * the selected files.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
@@ -75,5 +76,41 @@ class DownloadsSelectionScreenTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun `the toolbar pauses, resumes, removes and deletes the selection`() {
+        setPage(DownloadsPreviewStates.selecting)
+
+        composeRule.onNodeWithContentDescription("Pause").performClick()
+        composeRule.onNodeWithContentDescription("Resume").performClick()
+        composeRule.onNodeWithContentDescription("Remove from downloads").performClick()
+        composeRule.onNodeWithContentDescription("Delete from phone").performClick()
+
+        assertEquals(
+            listOf(
+                DownloadsEvent.SetSelectedPaused(paused = true),
+                DownloadsEvent.SetSelectedPaused(paused = false),
+                DownloadsEvent.RemoveSelected(deleteFromPhone = false),
+                DownloadsEvent.RemoveSelected(deleteFromPhone = true),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `the toolbar offers pause only while a selected file downloads`() {
+        val state = DownloadsPreviewStates.selecting
+        setPage(state.copy(selection = state.selection?.copy(canPause = false)))
+
+        composeRule.onNodeWithContentDescription("Pause").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Resume").assertIsDisplayed()
+    }
+
+    @Test
+    fun `outside selection mode there is no toolbar`() {
+        setPage(DownloadsPreviewStates.downloading)
+
+        composeRule.onNodeWithContentDescription("Remove from downloads").assertDoesNotExist()
     }
 }

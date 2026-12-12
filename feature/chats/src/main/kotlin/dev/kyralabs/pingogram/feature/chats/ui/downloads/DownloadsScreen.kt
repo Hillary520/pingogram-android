@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -82,7 +83,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * is the delayed loading indicator, a part without files an empty state, a failure the error scene with "Try again".
  * Removing asks first in a [RemovalDialog].
  *
- * In selection mode the top bar shows close, "3 selected" and "Select all"; back, predictive, leaves it.
+ * In selection mode the top bar shows close, "3 selected" and "Select all", and the [DownloadsSelectionToolbar] floats
+ * at the bottom; back, predictive, leaves it.
  */
 @Composable
 internal fun DownloadsScreen(
@@ -93,7 +95,7 @@ internal fun DownloadsScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val selection = state.selection
-    rememberSelectionBack(enabled = selection != null) { onEvent(DownloadsEvent.CloseSelection) }
+    val backProgress = rememberSelectionBack(enabled = selection != null) { onEvent(DownloadsEvent.CloseSelection) }
     Scaffold(
         modifier = modifier,
         // The sheet paints the top bar's container around itself (ContentSheet), so nothing lies under it.
@@ -123,6 +125,12 @@ internal fun DownloadsScreen(
                     is DownloadsList.Content -> DownloadsFiles(list, onEvent, body, column, bottom, selection)
                 }
             }
+            DownloadsSelectionToolbar(
+                selection = selection,
+                backProgress = { backProgress.value },
+                onEvent = onEvent,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
     state.confirm?.let { RemovalDialog(it, onEvent) }
@@ -270,7 +278,7 @@ private fun FilterRow(
 /**
  * The part's files in one `LazyColumn`, keyed by file, each [row] wide, moving on the motion scheme's springs as files
  * come, go and finish; the next page is asked for as the end comes near. In selection mode the [selection]'s files
- * show selected.
+ * show selected, and the list ends above the selection toolbar.
  */
 @Composable
 private fun DownloadsFiles(
@@ -296,10 +304,19 @@ private fun DownloadsFiles(
             .distinctUntilChanged()
             .collect { currentOnEvent(DownloadsEvent.ShowMore) }
     }
+    // The toolbar and its offset from the bottom, and as much again above it.
+    val toolbarSpace =
+        FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset +
+            FloatingToolbarDefaults.ScreenOffset
     LazyColumn(
         modifier = modifier,
         state = listState,
-        contentPadding = contentPadding,
+        contentPadding =
+            if (selection != null) {
+                PaddingValues(bottom = contentPadding.calculateBottomPadding() + toolbarSpace)
+            } else {
+                contentPadding
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         itemsIndexed(
