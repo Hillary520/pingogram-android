@@ -47,7 +47,7 @@
     <string name="settings_section_colors">நிறங்கள்</string>
     <string name="settings_chat_appearance">அரட்டைத் தோற்றம்</string>
     <string name="settings_section_chats">அரட்டைகள்</string>
-    <string name="settings_chat_appearance_summary">%1$s உரை · %2$s · %3$s</string>
+    <string name="settings_chat_appearance_summary">%1$s உரை · %2$s</string>
     <string name="settings_chat_section_messages">செய்திகள்</string>
     <string name="settings_group_bubbles">குழு குமிழ்கள்</string>
     <string name="settings_appearance_reset">மீட்டமை</string>
