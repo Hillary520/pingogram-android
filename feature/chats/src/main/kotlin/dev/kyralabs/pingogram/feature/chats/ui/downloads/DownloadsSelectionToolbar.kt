@@ -2,11 +2,12 @@ package dev.kyralabs.pingogram.feature.chats.ui.downloads
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -51,19 +53,29 @@ internal fun DownloadsSelectionToolbar(
     modifier: Modifier = Modifier,
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    AnimatedVisibility(
-        visible = selection != null,
+    AnimatedContent(
+        targetState = selection,
         modifier =
             modifier
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(bottom = FloatingToolbarDefaults.ScreenOffset)
                 .predictiveBackScale(backProgress),
-        enter = slideInVertically(motionScheme.defaultSpatialSpec()) { it } + fadeIn(motionScheme.defaultEffectsSpec()),
-        exit = slideOutVertically(motionScheme.fastSpatialSpec()) { it } + fadeOut(motionScheme.fastEffectsSpec()),
+        transitionSpec = {
+            slideInVertically(
+                motionScheme.defaultSpatialSpec(),
+            ) { it } + fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                slideOutVertically(
+                    motionScheme.fastSpatialSpec(),
+                ) { it } + fadeOut(motionScheme.fastEffectsSpec()) using
+                null
+        },
+        contentAlignment = Alignment.BottomCenter,
         label = "downloadsSelectionToolbar",
-    ) {
-        // Kept while it leaves, so its buttons do not change as it slides away.
-        val shown = selection ?: return@AnimatedVisibility
+        // Only entering and leaving selection mode animates; the buttons change in place, and the leaving toolbar
+        // keeps the last selection's as it slides away.
+        contentKey = { it != null },
+    ) { shown ->
+        if (shown == null) return@AnimatedContent
         HorizontalFloatingToolbar(expanded = true, colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()) {
             if (shown.canPause) {
                 ToolbarButton(R.string.downloads_pause, UiR.drawable.ic_pause_filled) {
