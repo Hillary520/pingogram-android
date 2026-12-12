@@ -41,7 +41,13 @@ class DownloadRowsTest {
             PingogramTheme(dynamicColor = false) {
                 Column {
                     rows.forEachIndexed { index, row ->
-                        DownloadFileRow(row, ListItemDefaults.segmentedShapes(index, rows.size), { events += it })
+                        DownloadFileRow(
+                            row = row,
+                            shapes = ListItemDefaults.segmentedShapes(index, rows.size),
+                            selected = false,
+                            selectionMode = false,
+                            onEvent = { events += it },
+                        )
                     }
                 }
             }

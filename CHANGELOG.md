@@ -11,9 +11,13 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Added
 
+- Settings → Appearance → Chats → "Chat wallpaper" opens your wallpaper page directly, and settings search finds it
+  as "Chat wallpaper".
 - Voice messages and music play on when you leave the chat or the app, with their controls in the notification and on
   the lock screen (play, pause, move along, stop) and on headphones. A round video message still pauses, as its
   picture is in the chat. Logging out, or switching to another account, stops what plays.
+- Previous and Next in the notification, on the lock screen and on headphones move to the chat's voice message before
+  or after the one playing (for a song, the chat's song before or after it).
 - Settings → Data and storage → Proxy → "Paste proxies" adds every proxy link you copied (`tg://proxy`, `t.me/proxy`,
   `t.me/socks`) that isn't in your list yet. The clipboard is read only when you tap it, and none of them is turned on.
 - Settings → Chats → Chat list → "Catch up", on by default: off, the top of Chats no longer offers Catch-up.
@@ -30,11 +34,21 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   Download/Pingogram.
 - A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded": pause or
   resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
-  and tap a file to go to its message. A row at the top leads to Automatic download. Tapping the notification of the
-  files on their way opens it.
+  and tap a file to go to its message. Long-press a file to select several, or all, and pause, resume, remove or
+  delete them together. A row at the top leads to Automatic download. Tapping the notification of the
+  files on their way opens it, and so does Settings → Data and storage → Downloads, which says how many files are
+  downloading and how many are downloaded, and a Downloads button in the Chats header, which shows while files
+  download, with their progress in a ring, and a check for a few seconds once they are done.
+- A sticker set's sheet has "Copy link" beside "Share", for the set's link.
 
 ### Changed
 
+- The chat list no longer stutters a moment after it stops scrolling, and a forum's topics no longer load again
+  each time another forum comes into view.
+- Settings → Appearance → "Chat appearance" no longer names the wallpaper: the "Chat wallpaper" row below it shows
+  it, and also says when it is a photo.
+- Forwarding: "Hide sender's name" and "Hide captions" now sit under the sheet's title as chips, before you pick a
+  chat, instead of below the chat list after it.
 - Libraries updated: Material 3 to the stable `1.5.0`, so Pingogram no longer uses a pre-release of it.
 - Chinese, Japanese, Korean, Hebrew and other text the app's font has no letters for is as bold as the text beside it
   in bold titles, unread chat names and buttons, on Android 10 and later, in the phone's own font, where it used to

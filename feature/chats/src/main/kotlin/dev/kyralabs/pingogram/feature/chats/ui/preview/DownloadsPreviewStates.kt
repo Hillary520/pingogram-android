@@ -15,8 +15,10 @@ import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.feature.chats.ui.downloads.DownloadRow
 import dev.kyralabs.pingogram.feature.chats.ui.downloads.DownloadsConfirm
 import dev.kyralabs.pingogram.feature.chats.ui.downloads.DownloadsList
+import dev.kyralabs.pingogram.feature.chats.ui.downloads.DownloadsSelectionState
 import dev.kyralabs.pingogram.feature.chats.ui.downloads.DownloadsUiState
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 
 /** The Downloads page's states, named, for its previews and screenshot tests. */
 internal class DownloadsPreviewStates : PreviewParameterProvider<DownloadsUiState> {
@@ -29,6 +31,7 @@ internal class DownloadsPreviewStates : PreviewParameterProvider<DownloadsUiStat
             "Failed" to DownloadsUiState(list = DownloadsList.Failed(DomainError.Network)),
             "Deleting" to downloaded.copy(confirm = DownloadsConfirm.Selected(2, 2_580_000, deleteFromPhone = true)),
             "Clearing downloaded" to downloaded.copy(confirm = DownloadsConfirm.ClearDownloaded(3, 3_440_000)),
+            "Selecting" to selecting,
         )
 
     override val values: Sequence<DownloadsUiState> = states.asSequence().map { it.second }
@@ -84,6 +87,12 @@ internal class DownloadsPreviewStates : PreviewParameterProvider<DownloadsUiStat
                         ),
                         hasMore = false,
                     ),
+            )
+
+        /** Two of the downloading files selected, one running and one paused. */
+        val selecting =
+            downloading.copy(
+                selection = DownloadsSelectionState(persistentSetOf(1, 3), canPause = true, canResume = true),
             )
 
         /** Three downloaded files. */
