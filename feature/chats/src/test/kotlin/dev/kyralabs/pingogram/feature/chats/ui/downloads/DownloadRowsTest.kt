@@ -41,7 +41,13 @@ class DownloadRowsTest {
             PingogramTheme(dynamicColor = false) {
                 Column {
                     rows.forEachIndexed { index, row ->
-                        DownloadFileRow(row, ListItemDefaults.segmentedShapes(index, rows.size), { events += it })
+                        DownloadFileRow(
+                            row = row,
+                            shapes = ListItemDefaults.segmentedShapes(index, rows.size),
+                            selected = false,
+                            selectionMode = false,
+                            onEvent = { events += it },
+                        )
                     }
                 }
             }
@@ -89,6 +95,20 @@ class DownloadRowsTest {
             .onNodeWithContentDescription("Report.pdf, Analytical Society, 860 kB, downloaded Mon")
             .assertExists()
         composeRule.onNodeWithContentDescription("Pause").assertDoesNotExist()
+    }
+
+    @Test
+    fun `screen readers remove a file or delete it from the phone`() {
+        val report = setRows(DownloadsPreviewStates.downloaded).last()
+
+        val row = composeRule.onNodeWithContentDescription("Report.pdf", substring = true)
+        row.performCustomAction("Remove from downloads")
+        row.performCustomAction("Delete from phone")
+
+        assertEquals(
+            listOf(DownloadsEvent.RemoveFile(report, deleteFromPhone = false), DownloadsEvent.RemoveFile(report, true)),
+            events,
+        )
     }
 
     private fun SemanticsNodeInteraction.performCustomAction(label: String) {

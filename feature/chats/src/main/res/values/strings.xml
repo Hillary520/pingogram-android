@@ -312,6 +312,16 @@
     <string name="unanswered_dismiss">Dismiss %1$s</string>
     <!-- The Downloads page (REQUIREMENTS.md "Downloads"): the files the user downloaded with a tap, across chats. -->
     <string name="downloads_title">Downloads</string>
+    <!-- The Chats header's Downloads button, for its tooltip and screen readers: "Downloads, 3 files, 45%" -->
+    <string name="downloads_header_progress">%1$s, %2$s, %3$d%%</string>
+    <!-- The same while no file's size is known yet: "Downloads, 3 files" -->
+    <string name="downloads_header_files_only">%1$s, %2$s</string>
+    <!-- The same for a few seconds after the last download ended: "Downloads, done" -->
+    <string name="downloads_header_done">%1$s, done</string>
+    <plurals name="downloads_header_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
     <string name="downloads_back">Back</string>
     <string name="downloads_loading">Loading downloads</string>
     <string name="downloads_pause_all">Pause all</string>
@@ -350,6 +360,53 @@
     <string name="downloads_show_in_chat">Show in chat</string>
     <string name="downloads_pause">Pause</string>
     <string name="downloads_resume">Resume</string>
+    <!-- Snackbars once files left the list; %1$s: how much space their deletion freed, e.g. "12.4 MB" -->
+    <plurals name="downloads_removed">
+        <item quantity="one">%d file removed</item>
+        <item quantity="other">%d files removed</item>
+    </plurals>
+    <string name="downloads_freed">%1$s freed</string>
+    <!-- The top bar's overflow menu, and a row's actions for screen readers -->
+    <string name="downloads_more">More options</string>
+    <string name="downloads_clear_downloaded">Clear downloaded</string>
+    <string name="downloads_remove_from_downloads">Remove from downloads</string>
+    <string name="downloads_delete_from_phone">Delete from phone</string>
+    <!-- The dialogs asking before files leave the list; %d: how many files, %1$s: their size, e.g. "12.4 MB" -->
+    <plurals name="downloads_remove_title">
+        <item quantity="one">Remove %d file from downloads?</item>
+        <item quantity="other">Remove %d files from downloads?</item>
+    </plurals>
+    <plurals name="downloads_remove_body">
+        <item quantity="one">It stays on this phone (%1$s) and in its chat.</item>
+        <item quantity="other">They stay on this phone (%1$s) and in their chats.</item>
+    </plurals>
+    <plurals name="downloads_delete_title">
+        <item quantity="one">Delete %d file from this phone?</item>
+        <item quantity="other">Delete %d files from this phone?</item>
+    </plurals>
+    <plurals name="downloads_delete_body">
+        <item quantity="one">Frees %1$s. It stays in its chat and can be downloaded again.</item>
+        <item quantity="other">Frees %1$s. They stay in their chats and can be downloaded again.</item>
+    </plurals>
+    <plurals name="downloads_clear_title">
+        <item quantity="one">Clear %d downloaded file?</item>
+        <item quantity="other">Clear %d downloaded files?</item>
+    </plurals>
+    <string name="downloads_clear_keep">Keep the files on this phone</string>
+    <string name="downloads_clear_frees">Frees %1$s</string>
+    <string name="downloads_remove">Remove</string>
+    <string name="downloads_delete">Delete</string>
+    <string name="downloads_cancel">Cancel</string>
+
+    <!-- The Downloads page's selection mode (docs/DESIGN_SYSTEM.md §6 "Downloads", Selection). -->
+    <plurals name="downloads_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="downloads_select">Select</string>
+    <string name="downloads_select_all">Select all</string>
+    <string name="downloads_close_selection">Close selection</string>
+
     <string name="new_chat">New chat</string>
     <string name="new_chat_back">Back</string>
     <string name="new_chat_group">New group</string>
