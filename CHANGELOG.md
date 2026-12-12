@@ -20,6 +20,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   or after the one playing (for a song, the chat's song before or after it).
 - Settings → Data and storage → Proxy → "Paste proxies" adds every proxy link you copied (`tg://proxy`, `t.me/proxy`,
   `t.me/socks`) that isn't in your list yet. The clipboard is read only when you tap it, and none of them is turned on.
+- "View sticker set" in a sticker's message actions opens the sheet of its set, to add, share or remove it.
 - Settings → Chats → Chat list → "Catch up", on by default: off, the top of Chats no longer offers Catch-up.
 - Settings → Appearance → "Shouts", on by default, with a small preview: off, a short word in capitals in a group
   ("YES", "SHIP!") sits in its bubble instead of showing large.
@@ -31,7 +32,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 - Settings → Data and storage → Downloads: "Save to Downloads" can save into a folder you choose, in the system's
   folder picker, with no storage permission, instead of Download/Pingogram; "Keep out of the gallery" keeps that
   folder's pictures and videos out of gallery apps. A folder that can no longer be reached falls back to
-  Download/Pingogram.
+  Download/Pingogram, and the snackbar says so ("Couldn't reach Holiday; saved to Download/Pingogram").
 - A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded": pause or
   resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
   and tap a file to go to its message. Long-press a file to select several, or all, and pause, resume, remove or

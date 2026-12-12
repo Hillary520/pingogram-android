@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.chat.ui
 
 import androidx.lifecycle.SavedStateHandle
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.DownloadsSave
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.Message
 import dev.kyralabs.pingogram.core.domain.model.MessageContent
@@ -30,7 +31,8 @@ import kotlinx.coroutines.launch
  *   snackbar.
  * - **Then** one snackbar says how many files were saved, of how many, with an action that opens the file when one
  *   was saved to Downloads ([SelectionEffect.Saved], [SelectionEffect.SavedToGallery]), or that none could be
- *   ([SelectionEffect.SaveFailed], [SelectionEffect.GallerySaveFailed]).
+ *   ([SelectionEffect.SaveFailed], [SelectionEffect.GallerySaveFailed]); and, when the folder chosen for Downloads
+ *   could not be reached, that they went into Download/Pingogram instead.
  *
  * One save at a time; another meanwhile is ignored. Runs in [scope], the view model's, on the main thread.
  */
@@ -84,6 +86,7 @@ internal class ChatSaving(
             scope.launch {
                 val toSave = messages.mapNotNull { message -> message.fileFor(target)?.let { message to it } }
                 var announced = false
+                var unreachableFolder: String? = null
                 val saved =
                     toSave.mapNotNull { (message, file) ->
                         val path =
@@ -91,34 +94,51 @@ internal class ChatSaving(
                                 if (!announced) onEffect(SelectionEffect.Saving)
                                 announced = true
                             }
-                        path?.takeIf { storage.save(SharedFile(it, file.mimeType, file.baseName), target) }?.let {
-                            ChatEffect.OpenFile(it, file.mimeType)
-                        }
+                        val result = path?.let { storage.save(SharedFile(it, file.mimeType, file.baseName), target) }
+                        if (result is DownloadsSave.FellBack) unreachableFolder = result.folderName
+                        path?.takeIf { result != DownloadsSave.Failed }?.let { ChatEffect.OpenFile(it, file.mimeType) }
                     }
-                onEffect(savedEffect(target, saved, toSave.size))
+                onEffect(savedEffect(target, saved, toSave.size, unreachableFolder))
             }
     }
 
+    /** Saves [file] to [target]; the gallery only answers whether it is there. */
     private suspend fun SharedStorageRepository.save(
         file: SharedFile,
         target: SaveTarget,
-    ): Boolean =
+    ): DownloadsSave =
         when (target) {
             SaveTarget.Downloads -> saveToDownloads(file)
-            SaveTarget.Gallery -> saveToGallery(file)
+            SaveTarget.Gallery -> if (saveToGallery(file)) DownloadsSave.Saved else DownloadsSave.Failed
         }
 
-    /** The snackbar once [saved] of [total] files went to [target]; one file in Downloads can be opened from it. */
+    /**
+     * The snackbar once [saved] of [total] files went to [target]; one file in Downloads can be opened from it, and it
+     * says when they went into Download/Pingogram because the chosen folder, [unreachableFolder], could not be reached.
+     */
     private fun savedEffect(
         target: SaveTarget,
         saved: List<ChatEffect.OpenFile>,
         total: Int,
+        unreachableFolder: String?,
     ): SelectionEffect =
         when {
-            saved.isEmpty() && target == SaveTarget.Gallery -> SelectionEffect.GallerySaveFailed
-            saved.isEmpty() -> SelectionEffect.SaveFailed
-            target == SaveTarget.Gallery -> SelectionEffect.SavedToGallery(saved.size, of = total)
-            else -> SelectionEffect.Saved(saved.size, open = saved.singleOrNull()?.takeIf { total == 1 }, of = total)
+            saved.isEmpty() && target == SaveTarget.Gallery -> {
+                SelectionEffect.GallerySaveFailed
+            }
+
+            saved.isEmpty() -> {
+                SelectionEffect.SaveFailed
+            }
+
+            target == SaveTarget.Gallery -> {
+                SelectionEffect.SavedToGallery(saved.size, of = total)
+            }
+
+            else -> {
+                val open = saved.singleOrNull()?.takeIf { total == 1 }
+                SelectionEffect.Saved(saved.size, open, of = total, unreachableFolder = unreachableFolder)
+            }
         }
 
     /**

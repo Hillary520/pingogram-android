@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.kyralabs.pingogram.core.common.Dispatcher
 import dev.kyralabs.pingogram.core.common.PingogramDispatchers.IO
+import dev.kyralabs.pingogram.core.domain.model.DownloadsSave
 import dev.kyralabs.pingogram.core.domain.model.SharedFile
 import dev.kyralabs.pingogram.core.domain.repository.SharedStorageRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -56,11 +57,16 @@ class AndroidSharedStorageRepository
                 if (mimeType.startsWith(IMAGE_TYPE_PREFIX)) Collection.Pictures else Collection.Movies
             }
 
-        override suspend fun saveToDownloads(file: SharedFile): Boolean {
+        override suspend fun saveToDownloads(file: SharedFile): DownloadsSave {
             val mimeType = mimeTypeOf(file.path) ?: file.fallbackMimeType
-            val saved = folder.save(File(file.path), nameOf(file, mimeType), mimeType) == FolderSave.Saved
+            val inFolder = folder.save(File(file.path), nameOf(file, mimeType), mimeType)
             // Without a folder of the user's, or when it cannot be written, Download/Pingogram.
-            return saved || save(file) { Collection.Downloads }
+            return when {
+                inFolder == FolderSave.Saved -> DownloadsSave.Saved
+                !save(file) { Collection.Downloads } -> DownloadsSave.Failed
+                inFolder is FolderSave.Unreachable -> DownloadsSave.FellBack(inFolder.name)
+                else -> DownloadsSave.Saved
+            }
         }
 
         /** Copies [file] into the collection [collectionOf] its type picks; false if it could not be. */
