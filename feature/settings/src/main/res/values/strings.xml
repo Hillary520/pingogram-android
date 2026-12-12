@@ -66,10 +66,10 @@
     <string name="settings_section_colors">Colors</string>
     <!-- Settings → Appearance → Theme (docs/adr/0016-color-themes.md): the color theme: wallpaper colors or a basic color. -->
     <!-- Settings → Appearance → Chat appearance (REQUIREMENTS.md FR-S1): how conversations look. The row on Appearance shows the
-         text size, the corners and the wallpaper, e.g. "110% text · Very rounded · No wallpaper" -->
+         text size and the corners, e.g. "110% text · Very rounded" (the wallpaper has its own row) -->
     <string name="settings_chat_appearance">Chat appearance</string>
     <string name="settings_section_chats">Chats</string>
-    <string name="settings_chat_appearance_summary">%1$s text · %2$s · %3$s</string>
+    <string name="settings_chat_appearance_summary">%1$s text · %2$s</string>
     <!-- Settings → Appearance → Chats: the row that opens the account's wallpaper page, its summary what conversations show. -->
     <string name="settings_chat_wallpaper_row">Chat wallpaper</string>
     <string name="settings_chat_section_messages">Messages</string>

@@ -47,7 +47,7 @@
     <string name="settings_section_colors">Colores</string>
     <string name="settings_chat_appearance">Apariencia del chat</string>
     <string name="settings_section_chats">Chats</string>
-    <string name="settings_chat_appearance_summary">\'Texto al %1$s · %2$s · %3$s\'</string>
+    <string name="settings_chat_appearance_summary">\'Texto al %1$s · %2$s\'</string>
     <string name="settings_chat_section_messages">Mensajes</string>
     <string name="settings_group_bubbles">Burbujas de grupo</string>
     <string name="settings_appearance_reset">Restablecer</string>
