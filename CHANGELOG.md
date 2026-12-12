@@ -11,6 +11,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Added
 
+- Settings → Appearance → Chats → "Chat wallpaper" opens your wallpaper page directly, and settings search finds it
+  as "Chat wallpaper".
 - Voice messages and music play on when you leave the chat or the app, with their controls in the notification and on
   the lock screen (play, pause, move along, stop) and on headphones. A round video message still pauses, as its
   picture is in the chat. Logging out, or switching to another account, stops what plays.
@@ -35,9 +37,17 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   folder picker, with no storage permission, instead of Download/Pingogram; "Keep out of the gallery" keeps that
   folder's pictures and videos out of gallery apps. A folder that can no longer be reached falls back to
   Download/Pingogram.
+- A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded": pause or
+  resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
+  and tap a file to go to its message. A row at the top leads to Automatic download. Tapping the notification of the
+  files on their way opens it, and so does Settings → Data and storage → Downloads, which says how many files are
+  downloading and how many are downloaded, and a Downloads button in the Chats header, which shows while files
+  download, with their progress in a ring, and a check for a few seconds once they are done.
 
 ### Changed
 
+- Forwarding: "Hide sender's name" and "Hide captions" now sit under the sheet's title as chips, before you pick a
+  chat, instead of below the chat list after it.
 - Libraries updated: Material 3 to the stable `1.5.0`, so Pingogram no longer uses a pre-release of it.
 - Chinese, Japanese, Korean, Hebrew and other text the app's font has no letters for is as bold as the text beside it
   in bold titles, unread chat names and buttons, on Android 10 and later, in the phone's own font, where it used to
@@ -108,6 +118,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- Making or ending a call no longer closes the app on some phones.
 - A chat no longer jumps when a reaction is added to a message on screen or its reactions go away: the messages
   above it stay where they are, and the newer ones below make room.
 - A small group's info page shows its members by name, not as "Deleted account".
