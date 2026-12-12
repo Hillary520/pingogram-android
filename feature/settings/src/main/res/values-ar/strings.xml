@@ -47,7 +47,7 @@
     <string name="settings_section_colors">الألوان</string>
     <string name="settings_chat_appearance">مظهر الدردشة</string>
     <string name="settings_section_chats">الدردشات</string>
-    <string name="settings_chat_appearance_summary">%1$s نص · %2$s · %3$s</string>
+    <string name="settings_chat_appearance_summary">%1$s نص · %2$s</string>
     <string name="settings_chat_section_messages">الرسائل</string>
     <string name="settings_group_bubbles">فقاعات المجموعات</string>
     <string name="settings_appearance_reset">إعادة تعيين</string>
