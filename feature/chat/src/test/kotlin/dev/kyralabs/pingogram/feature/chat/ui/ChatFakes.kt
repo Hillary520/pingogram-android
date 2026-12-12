@@ -18,6 +18,7 @@ import dev.kyralabs.pingogram.core.domain.model.ChatReportResult
 import dev.kyralabs.pingogram.core.domain.model.DeleteChatOptions
 import dev.kyralabs.pingogram.core.domain.model.DirectMessagesChat
 import dev.kyralabs.pingogram.core.domain.model.DownloadPriority
+import dev.kyralabs.pingogram.core.domain.model.DownloadsSave
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.FileUpload
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
@@ -654,11 +655,14 @@ class FakeMessageActionRepository : MessageActionRepository {
 
 /**
  * Shared storage: [needsPermission] as tests set it; every file saved to Downloads is recorded ([savedToDownloads])
- * and answered with [onSave].
+ * and answered with [onSaveToDownloads], by default as [onSave] answers the gallery.
  */
 class FakeSharedStorageRepository : SharedStorageRepository {
     var needsPermission = false
     var onSave: suspend (SharedFile) -> Boolean = { true }
+    var onSaveToDownloads: suspend (SharedFile) -> DownloadsSave = {
+        if (onSave(it)) DownloadsSave.Saved else DownloadsSave.Failed
+    }
     val savedToDownloads = mutableListOf<SharedFile>()
     val savedToGallery = mutableListOf<SharedFile>()
 
@@ -669,9 +673,9 @@ class FakeSharedStorageRepository : SharedStorageRepository {
         return onSave(file)
     }
 
-    override suspend fun saveToDownloads(file: SharedFile): Boolean {
+    override suspend fun saveToDownloads(file: SharedFile): DownloadsSave {
         savedToDownloads += file
-        return onSave(file)
+        return onSaveToDownloads(file)
     }
 }
 
