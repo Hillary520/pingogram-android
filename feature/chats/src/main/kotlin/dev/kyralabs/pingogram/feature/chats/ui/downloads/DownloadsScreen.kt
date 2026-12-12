@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -61,6 +62,7 @@ import dev.kyralabs.pingogram.core.domain.model.DownloadsFilter
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.component.rememberSelectionBack
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
@@ -80,6 +82,9 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * and the chosen part's files as one segmented group ([DownloadFileRow]), more loading as its end comes near. Loading
  * is the delayed loading indicator, a part without files an empty state, a failure the error scene with "Try again".
  * Removing asks first in a [RemovalDialog].
+ *
+ * In selection mode the top bar shows close, "3 selected" and "Select all", and the [DownloadsSelectionToolbar] floats
+ * at the bottom; back, predictive, leaves it.
  */
 @Composable
 internal fun DownloadsScreen(
@@ -89,6 +94,8 @@ internal fun DownloadsScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    val selection = state.selection
+    val backProgress = rememberSelectionBack(enabled = selection != null) { onEvent(DownloadsEvent.CloseSelection) }
     Scaffold(
         modifier = modifier,
         // The sheet paints the top bar's container around itself (ContentSheet), so nothing lies under it.
@@ -115,9 +122,15 @@ internal fun DownloadsScreen(
                     DownloadsList.Loading -> DownloadsLoading(body)
                     is DownloadsList.Failed -> DownloadsFailed(list, onEvent, body.padding(bottom))
                     DownloadsList.Empty -> NoDownloads(state.filter, body.padding(bottom))
-                    is DownloadsList.Content -> DownloadsFiles(list, onEvent, body, column, bottom)
+                    is DownloadsList.Content -> DownloadsFiles(list, onEvent, body, column, bottom, selection)
                 }
             }
+            DownloadsSelectionToolbar(
+                selection = selection,
+                backProgress = { backProgress.value },
+                onEvent = onEvent,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
     state.confirm?.let { RemovalDialog(it, onEvent) }
@@ -125,7 +138,7 @@ internal fun DownloadsScreen(
 
 /**
  * The small top bar: back, "Downloads" in `titleLargeEmphasized`, "Pause all" or "Resume all" while offered, and More
- * with "Clear downloaded" while anything is downloaded.
+ * with "Clear downloaded" while anything is downloaded; in selection mode close, "3 selected" and "Select all".
  */
 @Composable
 private fun DownloadsTopBar(
@@ -133,26 +146,43 @@ private fun DownloadsTopBar(
     onEvent: (DownloadsEvent) -> Unit,
     onBack: () -> Unit,
 ) {
+    val selection = state.selection
     TopAppBar(
         title = {
-            Text(
-                text = stringResource(R.string.downloads_title),
-                modifier = Modifier.semantics { heading() },
-                maxLines = 1,
-                style = MaterialTheme.typography.titleLargeEmphasized,
-            )
-        },
-        navigationIcon = {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    painter = painterResource(UiR.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.downloads_back),
+            if (selection != null) {
+                SelectionTitle(selection)
+            } else {
+                Text(
+                    text = stringResource(R.string.downloads_title),
+                    modifier = Modifier.semantics { heading() },
+                    maxLines = 1,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
                 )
             }
         },
+        navigationIcon = {
+            if (selection != null) {
+                CloseSelectionButton(onEvent)
+            } else {
+                IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                    Icon(
+                        painter = painterResource(UiR.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.downloads_back),
+                    )
+                }
+            }
+        },
         actions = {
-            state.bulkAction?.let { BulkActionButton(it, onEvent) }
-            if (state.counts.completed > 0) MoreMenu(onEvent)
+            when {
+                selection != null -> {
+                    SelectAllButton(onEvent)
+                }
+
+                else -> {
+                    state.bulkAction?.let { BulkActionButton(it, onEvent) }
+                    if (state.counts.completed > 0) MoreMenu(onEvent)
+                }
+            }
         },
         colors =
             TopAppBarDefaults.topAppBarColors(
@@ -247,7 +277,8 @@ private fun FilterRow(
 
 /**
  * The part's files in one `LazyColumn`, keyed by file, each [row] wide, moving on the motion scheme's springs as files
- * come, go and finish; the next page is asked for as the end comes near.
+ * come, go and finish; the next page is asked for as the end comes near. In selection mode the [selection]'s files
+ * show selected, and the list ends above the selection toolbar.
  */
 @Composable
 private fun DownloadsFiles(
@@ -256,6 +287,7 @@ private fun DownloadsFiles(
     modifier: Modifier,
     row: Modifier,
     contentPadding: PaddingValues,
+    selection: DownloadsSelectionState? = null,
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val rows = content.rows
@@ -272,10 +304,19 @@ private fun DownloadsFiles(
             .distinctUntilChanged()
             .collect { currentOnEvent(DownloadsEvent.ShowMore) }
     }
+    // The toolbar and its offset from the bottom, and as much again above it.
+    val toolbarSpace =
+        FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset +
+            FloatingToolbarDefaults.ScreenOffset
     LazyColumn(
         modifier = modifier,
         state = listState,
-        contentPadding = contentPadding,
+        contentPadding =
+            if (selection != null) {
+                PaddingValues(bottom = contentPadding.calculateBottomPadding() + toolbarSpace)
+            } else {
+                contentPadding
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         itemsIndexed(
@@ -286,6 +327,8 @@ private fun DownloadsFiles(
             DownloadFileRow(
                 row = item,
                 shapes = ListItemDefaults.segmentedShapes(index, rows.size),
+                selected = selection?.fileIds?.contains(item.fileId) == true,
+                selectionMode = selection != null,
                 onEvent = onEvent,
                 modifier =
                     Modifier

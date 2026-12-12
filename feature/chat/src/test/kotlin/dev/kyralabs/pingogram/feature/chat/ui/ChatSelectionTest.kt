@@ -7,6 +7,7 @@ import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.ChatReportResult
 import dev.kyralabs.pingogram.core.domain.model.Document
+import dev.kyralabs.pingogram.core.domain.model.DownloadsSave
 import dev.kyralabs.pingogram.core.domain.model.FileRef
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
@@ -566,6 +567,21 @@ class ChatSelectionTest : ChatViewModelHarness() {
                     listOf(SharedFile(DOCUMENT_PATH, "application/pdf", "Report 2026")),
                     sharedStorage.savedToDownloads,
                 )
+            }
+
+        @Test
+        fun `a document that missed the chosen folder says which folder it could not reach`() =
+            runViewModelTest {
+                files.setFile(DOCUMENT_FILE, FileState.Downloaded(DOCUMENT_PATH, 1_000))
+                sharedStorage.onSaveToDownloads = { DownloadsSave.FellBack("Holiday") }
+                val viewModel = withDocument()
+
+                viewModel.effects.test {
+                    send(viewModel, SelectionEvent.SaveToDownloads(6))
+
+                    val open = ChatEffect.OpenFile(DOCUMENT_PATH, "application/pdf")
+                    assertEquals(SelectionEffect.Saved(1, open, unreachableFolder = "Holiday"), awaitItem())
+                }
             }
 
         @Test

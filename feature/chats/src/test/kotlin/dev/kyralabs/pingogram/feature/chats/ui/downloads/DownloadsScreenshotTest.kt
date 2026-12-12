@@ -70,6 +70,12 @@ class DownloadsScreenshotTest {
     @Test
     fun clearDialogDark() = capture("clearDialogDark", ScreenshotVariant.Dark, clearing)
 
+    @Test
+    fun selectingLight() = capture("selectingLight", ScreenshotVariant.Light, DownloadsPreviewStates.selecting)
+
+    @Test
+    fun selectingDark() = capture("selectingDark", ScreenshotVariant.Dark, DownloadsPreviewStates.selecting)
+
     @OptIn(ExperimentalRoborazziApi::class)
     private fun capture(
         name: String,

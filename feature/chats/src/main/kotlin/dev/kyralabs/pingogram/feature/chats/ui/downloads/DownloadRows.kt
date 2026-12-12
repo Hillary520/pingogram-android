@@ -12,6 +12,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -21,14 +23,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import dev.kyralabs.pingogram.core.domain.model.DownloadKind
 import dev.kyralabs.pingogram.core.domain.model.FileState
@@ -43,36 +51,48 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * kind's symbol, its name, its chat with its progress or, once downloaded, its size and when it finished, and while
  * it downloads pause or resume inside a ring at its progress. A tap shows it in its chat; screen readers hear it as
  * one item with pause or resume, "Remove from downloads" and "Delete from phone" as its custom actions.
+ *
+ * A long press selects it, with a toggle haptic, and starts selection mode ([selectionMode]), where a tap selects or
+ * deselects it; [selected], it takes the list item's selected colors and shape. Screen readers hear it as a check box
+ * then.
  */
 @Composable
 internal fun DownloadFileRow(
     row: DownloadRow,
     shapes: ListItemShapes,
+    selected: Boolean,
+    selectionMode: Boolean,
     onEvent: (DownloadsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     val name = row.entry.name.ifEmpty { stringResource(row.entry.kind.label) }
     val amount = row.amount(context)
     val detail = row.detail(amount)
     val description = row.description(name, amount)
     val showInChat = stringResource(R.string.downloads_show_in_chat)
     val toggle = stringResource(if (row.entry.isPaused) R.string.downloads_resume else R.string.downloads_pause)
-    val open = { onEvent(DownloadsEvent.Open(row)) }
     val setPaused = { onEvent(DownloadsEvent.SetPaused(row.fileId, !row.entry.isPaused)) }
-    val actions = rowActions(row, toggle, onEvent)
+    val select = {
+        haptics.performHapticFeedback(if (selected) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+        onEvent(DownloadsEvent.ToggleSelected(row))
+    }
+    val actions = rowActions(row, toggle, select, onEvent)
+    val tap = if (selectionMode) select else ({ onEvent(DownloadsEvent.Open(row)) })
     SegmentedListItem(
-        onClick = open,
-        shapes = shapes,
+        onClick = tap,
+        shapes = if (selected) shapes.copy(shape = shapes.selectedShape) else shapes,
         modifier =
-            modifier.clearAndSetSemantics {
-                contentDescription = description
-                onClick(showInChat) {
-                    open()
-                    true
-                }
-                customActions = actions
-            },
+            modifier.rowSemantics(
+                description = description,
+                checked = selected.takeIf { selectionMode },
+                tapLabel = showInChat.takeUnless { selectionMode },
+                onTap = tap,
+                actions = actions,
+            ),
+        onLongClick = select,
+        colors = selectedColors(selected),
         leadingContent = { DownloadPreview(row) },
         supportingContent = {
             Text(
@@ -129,13 +149,39 @@ private fun DownloadRow.description(
     }
 
 /**
+ * The row as screen readers hear it: one item named by its [description], tapped with [onTap] ([tapLabel] saying what
+ * that does); in selection mode a check box, [checked] or not, else offering its [actions].
+ */
+private fun Modifier.rowSemantics(
+    description: String,
+    checked: Boolean?,
+    tapLabel: String?,
+    onTap: () -> Unit,
+    actions: List<CustomAccessibilityAction>,
+): Modifier =
+    clearAndSetSemantics {
+        contentDescription = description
+        onClick(tapLabel) {
+            onTap()
+            true
+        }
+        if (checked != null) {
+            role = Role.Checkbox
+            toggleableState = ToggleableState(checked)
+        } else {
+            customActions = actions
+        }
+    }
+
+/**
  * What screen readers offer on a row besides showing it in its chat: pause or resume ([toggle]) while it downloads,
- * then "Remove from downloads" and "Delete from phone", each asking first.
+ * then "Remove from downloads" and "Delete from phone", each asking first, and "Select" ([select]).
  */
 @Composable
 private fun rowActions(
     row: DownloadRow,
     toggle: String,
+    select: () -> Unit,
     onEvent: (DownloadsEvent) -> Unit,
 ): List<CustomAccessibilityAction> {
     fun action(
@@ -151,6 +197,24 @@ private fun rowActions(
         action(toggle, DownloadsEvent.SetPaused(row.fileId, !row.entry.isPaused)).takeUnless { row.entry.isCompleted },
         action(remove, DownloadsEvent.RemoveFile(row, deleteFromPhone = false)),
         action(delete, DownloadsEvent.RemoveFile(row, deleteFromPhone = true)),
+        CustomAccessibilityAction(stringResource(R.string.downloads_select)) {
+            select()
+            true
+        },
+    )
+}
+
+/** The segmented list item's colors, or its selected colors in place of its resting ones while [selected]. */
+@Composable
+private fun selectedColors(selected: Boolean): ListItemColors {
+    val colors = ListItemDefaults.segmentedColors()
+    if (!selected) return colors
+    return colors.copy(
+        containerColor = colors.selectedContainerColor,
+        contentColor = colors.selectedContentColor,
+        leadingContentColor = colors.selectedLeadingContentColor,
+        trailingContentColor = colors.selectedTrailingContentColor,
+        supportingContentColor = colors.selectedSupportingContentColor,
     )
 }
 
