@@ -397,6 +397,16 @@
     <string name="downloads_remove">Remove</string>
     <string name="downloads_delete">Delete</string>
     <string name="downloads_cancel">Cancel</string>
+
+    <!-- The Downloads page's selection mode (docs/DESIGN_SYSTEM.md §6 "Downloads", Selection). -->
+    <plurals name="downloads_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="downloads_select">Select</string>
+    <string name="downloads_select_all">Select all</string>
+    <string name="downloads_close_selection">Close selection</string>
+
     <string name="new_chat">New chat</string>
     <string name="new_chat_back">Back</string>
     <string name="new_chat_group">New group</string>
