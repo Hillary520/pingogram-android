@@ -78,7 +78,7 @@ internal fun ChatListGroup(
     }
 }
 
-/** The row that opens the Chat appearance page: its name over the text size, the corners and the wallpaper. */
+/** The row that opens the Chat appearance page: its name over the text size and the corners. */
 @Composable
 internal fun ChatAppearanceItem(
     chat: ChatAppearance,
@@ -99,7 +99,6 @@ internal fun ChatAppearanceItem(
                     R.string.settings_chat_appearance_summary,
                     percent,
                     chat.bubbleCorners.label(),
-                    chat.wallpaper.label(),
                 ),
             )
         },
