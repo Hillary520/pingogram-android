@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.Birthdate
+import dev.kyralabs.pingogram.core.domain.model.CallOutcome
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.MessageContent
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
@@ -452,6 +453,11 @@ sealed interface ChatItem {
          * place of the pill, with "Accept" and "Decline" where it is the user's to answer.
          */
         val birthday: ServiceBirthday? = null,
+        /**
+         * A call in a private chat: shown as a bubble on its caller's side (`docs/DESIGN_SYSTEM.md` §6 "Call
+         * bubbles") in place of the pill; [callUserId] calls back.
+         */
+        val call: ServiceCall? = null,
     ) : ChatItem {
         override val key: Any = id
 
@@ -470,6 +476,19 @@ sealed interface ChatItem {
     ) {
         override fun toString() = "ServiceBirthday(outgoing=$outgoing, …)"
     }
+
+    /**
+     * What a call's bubble shows: whether the user made it ([isOutgoing]), voice or video, how it went ([outcome]),
+     * how long it lasted ([duration], `m:ss`, for an answered call) and the [time] it ended.
+     */
+    @Immutable
+    data class ServiceCall(
+        val isOutgoing: Boolean,
+        val isVideo: Boolean,
+        val outcome: CallOutcome,
+        val duration: String?,
+        val time: String,
+    )
 
     /** The first message of a day follows this: "Today", "Yesterday", "Monday, March 17". */
     data class DateSeparator(

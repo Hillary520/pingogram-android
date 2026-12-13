@@ -123,8 +123,19 @@ class TdlibDownloadsRepositoryTest {
                     isPaused = false,
                 )
             assertEquals(listOf(entry), page.entries)
-            assertEquals(DownloadCounts(active = 2, paused = 1, completed = 14), page.counts)
+            assertEquals(DownloadCounts(active = 1, paused = 1, completed = 14), page.counts)
             assertEquals("next", page.nextOffset)
+        }
+
+    @Test
+    fun `every download paused leaves none active, as TDLib's active count includes the paused`() =
+        runTest {
+            val repository = repository()
+            repository.changes.test {
+                client.emit(TdApi.UpdateFileDownload(40, 0, true, TdApi.DownloadedFileCounts(3, 3, 0)))
+
+                assertEquals(DownloadCounts(active = 0, paused = 3, completed = 0), awaitItem().counts)
+            }
         }
 
     @Test
@@ -211,8 +222,8 @@ class TdlibDownloadsRepositoryTest {
                 client.emit(TdApi.UpdateFileRemovedFromDownloads(40, TdApi.DownloadedFileCounts(0, 0, 0)))
 
                 val added = awaitItem() as DownloadsChange.Added
-                assertEquals(40 to DownloadCounts(2, 1, 14), added.entry.fileId to added.counts)
-                assertEquals(DownloadsChange.Changed(40, 1_700_000_300, false, DownloadCounts(2, 1, 14)), awaitItem())
+                assertEquals(40 to DownloadCounts(1, 1, 14), added.entry.fileId to added.counts)
+                assertEquals(DownloadsChange.Changed(40, 1_700_000_300, false, DownloadCounts(1, 1, 14)), awaitItem())
                 assertEquals(DownloadsChange.Removed(40, DownloadCounts()), awaitItem())
                 expectNoEvents()
             }

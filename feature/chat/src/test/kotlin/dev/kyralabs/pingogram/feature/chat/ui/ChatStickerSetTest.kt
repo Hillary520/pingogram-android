@@ -20,7 +20,10 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** A sticker's "View sticker set" in its message actions: offered for a sticker in a set, it opens that set. */
+/**
+ * A sticker's set: a tap on a sticker opens it at once, and "View sticker set" in its message actions, offered for a
+ * sticker in a set, opens it too.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatStickerSetTest : ChatViewModelHarness() {
     private val effects = mutableListOf<ChatEffect>()
@@ -54,6 +57,17 @@ class ChatStickerSetTest : ChatViewModelHarness() {
             assertTrue(MessageAction.StickerSet in viewModel.actions())
 
             send(viewModel, ChatEvent.ShowStickerSet(MESSAGE))
+            assertEquals(listOf(ChatEffect.OpenStickerSet(SET)), effects.filterIsInstance<ChatEffect.OpenStickerSet>())
+            assertEquals(null, viewModel.uiState.value.messageActions)
+        }
+
+    @Test
+    fun `a tapped sticker opens its set at once, without the message's actions`() =
+        runViewModelTest {
+            val viewModel = conversation(setId = SET)
+
+            send(viewModel, ChatEvent.OpenStickerSet(SET))
+
             assertEquals(listOf(ChatEffect.OpenStickerSet(SET)), effects.filterIsInstance<ChatEffect.OpenStickerSet>())
             assertEquals(null, viewModel.uiState.value.messageActions)
         }

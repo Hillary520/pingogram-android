@@ -13,6 +13,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 - Settings → Chat folders → Folder tabs → "Include muted chats", off by default: on, each folder tab's unread
   counter includes muted chats too.
+- Calls in a private chat show as bubbles on the caller's side, with voice or video, how the call went or how long
+  it lasted, and the time; tap one to call back.
 - Settings → Appearance → Chats → "Chat wallpaper" opens your wallpaper page directly, and settings search finds it
   as "Chat wallpaper".
 - Voice messages and music play on when you leave the chat or the app, with their controls in the notification and on
@@ -57,6 +59,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Changed
 
+- Tapping a sticker in a chat opens its sticker set at once. A sticker that belongs to no set still shows its time on
+  a tap and reacts on a double tap.
 - The chat list no longer stutters a moment after it stops scrolling, and a forum's topics no longer load again
   each time another forum comes into view.
 - Settings → Appearance → "Chat appearance" no longer names the wallpaper: the "Chat wallpaper" row below it shows
@@ -133,6 +137,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- Incoming audio in calls and voice chats now plays through the speaker or earpiece instead of staying silent.
+- A long sticker set, and any other sheet opened over a chat (forward, share, invite link), no longer stretches over
+  the status bar.
 - Making or ending a call no longer closes the app on some phones.
 - A chat no longer jumps when a reaction is added to a message on screen or its reactions go away: the messages
   above it stay where they are, and the newer ones below make room.
@@ -166,6 +173,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   where it plays.
 - Recent calls keeps loading older calls while the end of the list shows, instead of sometimes stopping after the
   first few, which left a list too short to scroll.
+- Downloads: once every download is paused, "Pause all" turns into "Resume all", and the "Downloading" count and
+  Settings' summary no longer count paused files twice.
+- In a chat, the pause button on a file that is downloading now pauses it; before, the download went on.
 
 ## [2.7.0] - 2026-12-09
 

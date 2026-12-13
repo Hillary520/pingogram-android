@@ -281,6 +281,34 @@ class TdlibFileRepositoryTest {
         }
 
     @Test
+    fun `pauseDownload pauses the file on the downloads list, which a cancel does not reach, and cancels it`() =
+        runTest {
+            client.on(TdApi.ToggleDownloadIsPaused::class, TdResult.Success(TdApi.Ok()))
+            client.on(TdApi.CancelDownloadFile::class, TdResult.Success(TdApi.Ok()))
+
+            val result = repository().pauseDownload(FILE_ID)
+
+            assertEquals(Outcome.Success(Unit), result)
+            assertEquals(
+                listOf(FILE_ID to true),
+                client.sentOf<TdApi.ToggleDownloadIsPaused>().map { it.fileId to it.isPaused },
+            )
+            assertEquals(listOf(FILE_ID), client.sentOf<TdApi.CancelDownloadFile>().map { it.fileId })
+        }
+
+    @Test
+    fun `pauseDownload of a file not on the downloads list only cancels it`() =
+        runTest {
+            client.on(TdApi.ToggleDownloadIsPaused::class, TdResult.Failure(TdError(400, "File not found")))
+            client.on(TdApi.CancelDownloadFile::class, TdResult.Success(TdApi.Ok()))
+
+            val result = repository().pauseDownload(FILE_ID)
+
+            assertEquals(Outcome.Success(Unit), result)
+            assertEquals(listOf(FILE_ID), client.sentOf<TdApi.CancelDownloadFile>().map { it.fileId })
+        }
+
+    @Test
     fun `cancelShownDownload stops a download the user did not ask for`() =
         runTest {
             client.on(TdApi.CancelDownloadFile::class, TdResult.Success(TdApi.Ok()))

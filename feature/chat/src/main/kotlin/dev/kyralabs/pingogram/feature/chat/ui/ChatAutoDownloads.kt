@@ -89,6 +89,6 @@ internal class ChatAutoDownloads(
     /** The user cancelled the download of [fileId]. */
     fun cancelDownload(fileId: Int) {
         requestedFiles.update { it.removing(fileId) }
-        files.cancelDownload(fileId)
+        files.pauseDownload(fileId)
     }
 }

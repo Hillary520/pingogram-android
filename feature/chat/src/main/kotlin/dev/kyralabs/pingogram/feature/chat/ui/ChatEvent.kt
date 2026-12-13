@@ -351,6 +351,11 @@ sealed interface ChatEvent {
         val messageId: Long,
     ) : ChatEvent
 
+    /** A sticker of set [setId] tapped in a message: the set's sheet opens, without the message's actions. */
+    data class OpenStickerSet(
+        val setId: Long,
+    ) : ChatEvent
+
     /** "View sticker set" on message [messageId]: the sheet of its sticker's set opens. */
     data class ShowStickerSet(
         val messageId: Long,

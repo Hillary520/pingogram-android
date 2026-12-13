@@ -45,6 +45,7 @@ internal fun ItemInputs.toItem(): ChatItem {
             groupCallChatId = message.chatId.takeIf { (content.action as? ServiceAction.GroupCall)?.isActive == true },
             canWave = canWave(content.action),
             birthday = (content.action as? ServiceAction.BirthdateSuggested)?.let(::birthday),
+            call = (content.action as? ServiceAction.Call)?.takeIf { kind == ChatKind.Private }?.let(::serviceCall),
         )
     } else {
         toBubble(content)

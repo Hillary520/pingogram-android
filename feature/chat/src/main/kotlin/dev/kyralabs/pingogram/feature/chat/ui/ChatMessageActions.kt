@@ -233,6 +233,9 @@ internal class ChatMessageActions(
             onEffect(ChatEffect.OpenStickerSet(message.stickerSetId))
         }
 
+    /** Opens the sheet of sticker set [setId], whose sticker was tapped in a message, without its actions. */
+    fun openStickerSet(setId: Long) = onEffect(ChatEffect.OpenStickerSet(setId))
+
     /**
      * Replies to message [messageId] quoting what of its text the user [selected] in its lifted bubble (an album's
      * item that holds the caption), where the user may reply to it; says so where the selection is not its text.

@@ -345,7 +345,7 @@ class PinnedMessagesViewModelTest {
             send(viewModel, PinnedPageEvent.DownloadFile(fileId))
             send(viewModel, PinnedPageEvent.CancelDownload(fileId))
 
-            assertEquals(listOf("downloadFromMessage:$fileId:1", "cancel:$fileId"), files.calls)
+            assertEquals(listOf("downloadFromMessage:$fileId:1", "pause:$fileId"), files.calls)
             assertEquals(listOf(PinnedPageEffect.ShowError(DomainError.NotFound)), effects)
         }
 
