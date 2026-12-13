@@ -664,9 +664,12 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
   takes each where it shows and skips it otherwise; on a window with the navigation rail, the journeys find no
   Contacts tab and skip Recent calls. `CallsAndStoriesBenchmark` measures the frames of Recent calls flung down and
   back up and of the rings flung to their end and back. It needs more calls on the account than one screen holds (a
-  list that fits cannot scroll, nor stretch past its end, so a fling draws no frame: the last run's traces had
-  none), and stories from its contacts or channels; each test fails saying so where they are missing, Recent calls
-  with a screenshot. No budget yet: the first run on the owner's phone sets one.
+  list that fits cannot scroll, nor stretch past its end, so a fling draws no frame), and stories from its contacts
+  or channels; each test fails saying so where they are missing, Recent calls with a screenshot. Until 2026-12-13
+  the list could fit one screen with calls still to load: it asked for its next page only as its end came into
+  view, so after a page that left the end in view (TDLib may answer `searchCallMessages` with fewer calls than
+  asked) it asked for none again, and the v2.7.0 traces had no frame in either mode. It now asks again after each
+  such page. No budget yet: the first run on the owner's phone sets one.
 - Each run skips the other kind of test (Macrobenchmark's rules check `androidx.benchmark.enabledRules`), and the
   connected test task counts those skips as failures. So run only the kind each command is for:
   `./gradlew :app:generateBaselineProfile -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true

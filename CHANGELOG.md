@@ -162,6 +162,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   message shows under the status bar.
 - Pinned messages: a photo, video or GIF opens full screen when tapped, and a video message shows in the chat,
   where it plays.
+- Recent calls keeps loading older calls while the end of the list shows, instead of sometimes stopping after the
+  first few, which left a list too short to scroll.
 
 ## [2.7.0] - 2026-12-09
 
