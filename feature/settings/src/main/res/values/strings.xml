@@ -66,10 +66,10 @@
     <string name="settings_section_colors">Colors</string>
     <!-- Settings → Appearance → Theme (docs/adr/0016-color-themes.md): the color theme: wallpaper colors or a basic color. -->
     <!-- Settings → Appearance → Chat appearance (REQUIREMENTS.md FR-S1): how conversations look. The row on Appearance shows the
-         text size, the corners and the wallpaper, e.g. "110% text · Very rounded · No wallpaper" -->
+         text size and the corners, e.g. "110% text · Very rounded" (the wallpaper has its own row) -->
     <string name="settings_chat_appearance">Chat appearance</string>
     <string name="settings_section_chats">Chats</string>
-    <string name="settings_chat_appearance_summary">%1$s text · %2$s · %3$s</string>
+    <string name="settings_chat_appearance_summary">%1$s text · %2$s</string>
     <!-- Settings → Appearance → Chats: the row that opens the account's wallpaper page, its summary what conversations show. -->
     <string name="settings_chat_wallpaper_row">Chat wallpaper</string>
     <string name="settings_chat_section_messages">Messages</string>
@@ -1258,6 +1258,11 @@
     <string name="sticker_set_add">Add stickers</string>
     <string name="sticker_set_remove">Remove</string>
     <string name="sticker_set_share">Share</string>
+    <string name="sticker_set_copy_link">Copy link</string>
+    <!-- Below Android 13, which confirms a copy itself: "Copy link" after it copied. -->
+    <string name="sticker_set_link_copied">Link copied</string>
+    <!-- The clipboard's label of the copied link, which some keyboards show. -->
+    <string name="sticker_set_link_label">Sticker set link</string>
     <string name="sticker_set_close">Close</string>
     <string name="sticker_set_try_again">Try again</string>
     <string name="sticker_set_adding">Adding the stickers</string>

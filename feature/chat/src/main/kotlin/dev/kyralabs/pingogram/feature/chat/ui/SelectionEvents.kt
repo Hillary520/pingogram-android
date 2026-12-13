@@ -86,12 +86,14 @@ sealed interface SelectionEffect : ChatEffect {
 
     /**
      * [count] files of the [of] asked for are in Downloads now: a snackbar says so, with an action that opens the one
-     * file saved if there is one ([open]).
+     * file saved if there is one ([open]), and that they went into Download/Pingogram because the folder chosen for
+     * Downloads, [unreachableFolder], could not be reached.
      */
     data class Saved(
         val count: Int,
         val open: ChatEffect.OpenFile? = null,
         val of: Int = count,
+        val unreachableFolder: String? = null,
     ) : SelectionEffect
 
     /** No file could be saved: a snackbar says so. */

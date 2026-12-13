@@ -19,3 +19,20 @@ sealed interface DownloadsFolder {
         val keepsOutOfGallery: Boolean,
     ) : DownloadsFolder
 }
+
+/**
+ * What came of saving a file to Downloads (`SharedStorageRepository.saveToDownloads`): [Saved] where it should go,
+ * [FellBack] into Download/Pingogram because the chosen folder could not be reached, or [Failed] anywhere.
+ */
+sealed interface DownloadsSave {
+    /** In the chosen folder, or in Download/Pingogram while no folder is chosen. */
+    data object Saved : DownloadsSave
+
+    /** In Download/Pingogram, as the chosen folder, called [folderName], could not be written. */
+    data class FellBack(
+        val folderName: String,
+    ) : DownloadsSave
+
+    /** Nowhere. */
+    data object Failed : DownloadsSave
+}

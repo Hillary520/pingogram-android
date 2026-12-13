@@ -56,6 +56,19 @@
         <item quantity="one">%1$d of %2$d file saved to Downloads</item>
         <item quantity="other">%1$d of %2$d files saved to Downloads</item>
     </plurals>
+    <!-- The folder chosen for Downloads could not be reached (deleted, or its access taken back), so the one file
+         went into Download/Pingogram instead: %1$s is the folder's name. -->
+    <string name="save_fell_back">Couldn\'t reach %1$s; saved to Download/Pingogram</string>
+    <!-- As above, for several files: %1$s is the folder's name, %2$d how many were saved. -->
+    <plurals name="save_fell_back_many">
+        <item quantity="one">Couldn\'t reach %1$s; %2$d file saved to Download/Pingogram</item>
+        <item quantity="other">Couldn\'t reach %1$s; %2$d files saved to Download/Pingogram</item>
+    </plurals>
+    <!-- As above, where some could not be saved at all: %2$d were saved, of %3$d. -->
+    <plurals name="save_fell_back_partial">
+        <item quantity="one">Couldn\'t reach %1$s; %2$d of %3$d file saved to Download/Pingogram</item>
+        <item quantity="other">Couldn\'t reach %1$s; %2$d of %3$d files saved to Download/Pingogram</item>
+    </plurals>
     <!-- Photos and videos of the selected messages were saved to the gallery: %d is how many. -->
     <plurals name="save_gallery_done">
         <item quantity="one">%d photo or video saved to the gallery</item>
