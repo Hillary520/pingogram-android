@@ -164,6 +164,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   where it plays.
 - Recent calls keeps loading older calls while the end of the list shows, instead of sometimes stopping after the
   first few, which left a list too short to scroll.
+- Downloads: once every download is paused, "Pause all" turns into "Resume all", and the "Downloading" count and
+  Settings' summary no longer count paused files twice.
+- In a chat, the pause button on a file that is downloading now pauses it; before, the download went on.
 
 ## [2.7.0] - 2026-12-09
 

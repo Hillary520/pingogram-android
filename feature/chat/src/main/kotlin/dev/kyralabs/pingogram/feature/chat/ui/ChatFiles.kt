@@ -109,7 +109,8 @@ internal class ChatFiles(
         }
     }
 
-    fun cancelDownload(fileId: Int) = request { cancelDownload(fileId) }
+    /** The user paused the download of [fileId]: on the downloads list too, where [download] put it. */
+    fun pauseDownload(fileId: Int) = request { pauseDownload(fileId) }
 
     private fun request(call: suspend FileRepository.() -> Outcome<Unit>) {
         scope.launch { repository.call().onFailure(onError) }

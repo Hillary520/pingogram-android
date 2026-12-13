@@ -370,7 +370,7 @@ class PinnedMessagesViewModel internal constructor(
             is PinnedPageEvent.OpenMedia -> effectChannel.trySend(PinnedPageEffect.OpenMedia(chatId, event.messageId))
             is PinnedPageEvent.RevealSpoilers -> revealedSpoilers.update { it.adding(event.messageId) }
             is PinnedPageEvent.DownloadFile -> files.download(event.fileId, loadedPins.holding(event.fileId))
-            is PinnedPageEvent.CancelDownload -> files.cancelDownload(event.fileId)
+            is PinnedPageEvent.CancelDownload -> files.pauseDownload(event.fileId)
             is PinnedPageEvent.OpenFile -> openFile(event.messageId, event.fileId)
             is PinnedPageEvent.PlayPause -> playback.playPause(event.messageId)
             is PinnedPageEvent.Seek -> playback.seek(event.messageId, event.fraction)

@@ -45,6 +45,12 @@ interface FileRepository {
     suspend fun cancelDownload(fileId: Int): Outcome<Unit>
 
     /**
+     * Pauses the download of [fileId] the user asked for: as [cancelDownload] does, and paused on the downloads list
+     * where [downloadFromMessage] put it, which [cancelDownload] does not reach. [downloadFromMessage] resumes it.
+     */
+    suspend fun pauseDownload(fileId: Int): Outcome<Unit> = cancelDownload(fileId)
+
+    /**
      * Stops downloading [fileId] that the app started to show it, now that nothing shows it, as [cancelDownload] does,
      * unless the user asked for the file ([DownloadPriority.Requested]): their download goes on.
      */

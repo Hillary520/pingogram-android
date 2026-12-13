@@ -5,8 +5,16 @@ import dev.kyralabs.pingogram.core.domain.model.DownloadEntry
 import dev.kyralabs.pingogram.core.domain.model.DownloadKind
 import org.drinkless.tdlib.TdApi
 
+/**
+ * The list's counts. TDLib's `active_count` includes the paused downloads (td_api.tl `downloadedFileCounts`), while
+ * [DownloadCounts.active] holds only those downloading now: the paused ones are taken out of it.
+ */
 internal fun TdApi.DownloadedFileCounts?.toDownloadCounts(): DownloadCounts =
-    if (this == null) DownloadCounts() else DownloadCounts(activeCount, pausedCount, completedCount)
+    if (this == null) {
+        DownloadCounts()
+    } else {
+        DownloadCounts((activeCount - pausedCount).coerceAtLeast(0), pausedCount, completedCount)
+    }
 
 /** The entry of a file on TDLib's downloads list, or null when its message holds no file of that id. */
 internal fun TdApi.FileDownload.toDownloadEntry(): DownloadEntry? {

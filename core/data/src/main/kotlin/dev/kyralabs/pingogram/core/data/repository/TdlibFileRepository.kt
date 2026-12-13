@@ -116,6 +116,14 @@ class TdlibFileRepository
         override suspend fun cancelDownload(fileId: Int): Outcome<Unit> =
             client.request(TdApi.CancelDownloadFile(fileId, false)).map {}
 
+        override suspend fun pauseDownload(fileId: Int): Outcome<Unit> {
+            // TDLib downloads a file on its downloads list under the list's own download id, which cancelDownloadFile
+            // (the plain download's, 0) does not reach: only toggleDownloadIsPaused stops it. A file not on the list
+            // is refused there, which leaves it to the cancel.
+            client.request(TdApi.ToggleDownloadIsPaused(fileId, true))
+            return cancelDownload(fileId)
+        }
+
         override suspend fun cancelShownDownload(fileId: Int): Outcome<Unit> =
             if (transfers.isDownloading(fileId)) Outcome.Success(Unit) else cancelDownload(fileId)
 
