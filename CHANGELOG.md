@@ -35,8 +35,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   folder picker, with no storage permission, instead of Download/Pingogram; "Keep out of the gallery" keeps that
   folder's pictures and videos out of gallery apps. A folder that can no longer be reached falls back to
   Download/Pingogram, and the snackbar says so ("Couldn't reach Holiday; saved to Download/Pingogram").
-- A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded": pause or
-  resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
+- A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded", photos and
+  videos by their thumbnails: pause or resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
   and tap a file to go to its message. Long-press a file to select several, or all, and pause, resume, remove or
   delete them together. A row at the top leads to Automatic download. Tapping the notification of the
   files on their way opens it, and so does Settings → Data and storage → Downloads, which says how many files are
