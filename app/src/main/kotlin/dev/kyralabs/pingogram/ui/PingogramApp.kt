@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.ui
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -18,19 +19,24 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -64,6 +70,8 @@ import dev.kyralabs.pingogram.core.ui.component.LocalWebViewUpdateLauncher
 import dev.kyralabs.pingogram.core.ui.component.NavigationBarVisibility
 import dev.kyralabs.pingogram.core.ui.component.TabReselection
 import dev.kyralabs.pingogram.core.ui.component.floatingNavigationBarInsets
+import dev.kyralabs.pingogram.core.ui.component.isCompactWindow
+import dev.kyralabs.pingogram.core.ui.component.windowMargin
 import dev.kyralabs.pingogram.core.ui.navigation.OverlayHost
 import dev.kyralabs.pingogram.core.ui.navigation.rememberOverlayNavigator
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
@@ -164,6 +172,7 @@ fun PingogramApp(
     shareToOpen: IncomingShare? = null,
     onShareOpened: () -> Unit = {},
     accounts: AccountMenuSource? = null,
+    nowPlayingPill: TabsPill = NowPlayingPill,
 ) {
     val currentEntry = navController.screenEntryAsState()
     val accountMenu = rememberAccountMenu(accounts)
@@ -214,6 +223,8 @@ fun PingogramApp(
         remember(navController) {
             { chatId: Long, messageId: Long -> navController.navigate(ChatRoute(chatId, messageId = messageId)) }
         }
+    // What plays (NA-01): its pill on the tabs, above the floating bar or at the bottom of a pane beside the rail.
+    val nowPlaying = rememberTabsNowPlaying(nowPlayingPill, openMessage)
     // Before the NavHost sets its graph, whose media viewer is an overlay destination.
     val overlays = rememberOverlayNavigator(navController)
     SharedTransitionLayout(modifier) {
@@ -236,8 +247,8 @@ fun PingogramApp(
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         CompositionLocalProvider(
-                            LocalNavigationBarInsets provides
-                                if (floatingBarSpace) floatingNavigationBarInsets() else WindowInsets(0, 0, 0, 0),
+                            LocalNavigationBarInsets provides nowPlaying.insets(floatingBarSpace, inMainGraph),
+                            LocalRailPill provides nowPlaying.panePill.takeUnless { floatingBar },
                             LocalNavigationBarVisibility provides navigationBarVisibility,
                             LocalTabReselection provides tabReselection,
                             LocalFeedbackLauncher provides openFeedback,
@@ -272,8 +283,11 @@ fun PingogramApp(
                         }
                         // Compact windows only: composed there even while hidden (FloatingNavigationBar).
                         if (floatingBar) {
+                            val barVisible = showNavigation && currentTab != null && !navigationBarVisibility.isHidden
+                            // What plays (NA-01), above the bar while it shows; the tabs' content clears it.
+                            nowPlaying.AboveBar(barVisible, Modifier.align(Alignment.BottomCenter))
                             FloatingNavigationBar(
-                                visible = showNavigation && currentTab != null && !navigationBarVisibility.isHidden,
+                                visible = barVisible,
                                 selected = barTab,
                                 // The bar shows only on a tab itself.
                                 onSelect = { navController.selectTab(it, currentTab, tabReselection) },
@@ -286,6 +300,12 @@ fun PingogramApp(
                                         .align(Alignment.BottomCenter)
                                         .windowInsetsPadding(WindowInsets.navigationBars)
                                         .padding(bottom = FloatingToolbarDefaults.ScreenOffset),
+                            )
+                        } else {
+                            // Beside the rail, at the bottom of the tabs but Chats, which has it in its list pane.
+                            nowPlaying.BesideRail(
+                                tab = currentTab.takeIf { showNavigation },
+                                modifier = Modifier.align(Alignment.BottomCenter),
                             )
                         }
                         LinkHandling(

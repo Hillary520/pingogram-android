@@ -20,6 +20,15 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   or after the one playing (for a song, the chat's song before or after it).
 - The notification of a voice message playing says who sent it and in which chat (a song: its title and performer),
   and tapping it opens that chat at the message.
+- Type ":" and a word in a message ("Look :cat") to see matching emoji above it, in your languages; tap one to put it in
+  the word's place.
+- A player pill under a conversation's top bar shows the voice message or song playing from another chat, or from
+  this one while its message is off the screen: play or pause, its speed, the next one, stop, and its two lines go to
+  the message. Phones in portrait leave Previous to the notification; wider windows show it too.
+- On a phone, the player pill also sits above the tabs' navigation bar while something plays, and the lists end above
+  it.
+- On a tablet or a phone in landscape, the player pill sits at the bottom of the tab's pane, and goes away while a
+  conversation shows beside the chat list, which has its own.
 - Settings → Data and storage → Proxy → "Paste proxies" adds every proxy link you copied (`tg://proxy`, `t.me/proxy`,
   `t.me/socks`) that isn't in your list yet. The clipboard is read only when you tap it, and none of them is turned on.
 - "View sticker set" in a sticker's message actions opens the sheet of its set, to add, share or remove it.
