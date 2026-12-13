@@ -348,10 +348,13 @@ class NtgCallsEngine
              * The speaker, and the other side's camera and screen while a sink takes them: NTgCalls negotiates
              * receiving video again with each change, so a call nobody watches (a voice call, the screen away)
              * receives no frames.
+             *
+             * NTgCalls binds incoming call audio (`p2p_call.cpp`) to `Device::Microphone` (slot 1 of
+             * [MediaDescription]); slot 2 (`Device::Speaker`) is unused for incoming call audio.
              */
             fun playback(): MediaDescription {
                 val video = REMOTE_VIDEO.takeIf { remoteSink != null }
-                return MediaDescription(null, speakerSource, video, video)
+                return MediaDescription(speakerSource, null, video, video)
             }
 
             override suspend fun setScreen(
@@ -546,8 +549,11 @@ class NtgCallsEngine
                     calls().stopPresentation(id)
                 }
 
-            /** The speaker, and a stream's video while a sink takes it. */
-            fun playback() = MediaDescription(null, speakerSource, REMOTE_VIDEO.takeIf { videoSink != null }, null)
+            /**
+             * The speaker (bound to `Device::Microphone` in `group_call.cpp`), and a stream's video while a sink takes
+             * it.
+             */
+            fun playback() = MediaDescription(speakerSource, null, REMOTE_VIDEO.takeIf { videoSink != null }, null)
 
             fun onConnection(state: CallMediaState) {
                 if (mutableState.value != CallMediaState.Closed) mutableState.value = state
