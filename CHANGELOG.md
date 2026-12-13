@@ -18,6 +18,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   picture is in the chat. Logging out, or switching to another account, stops what plays.
 - Previous and Next in the notification, on the lock screen and on headphones move to the chat's voice message before
   or after the one playing (for a song, the chat's song before or after it).
+- The notification of a voice message playing says who sent it and in which chat (a song: its title and performer),
+  and tapping it opens that chat at the message.
 - Type ":" and a word in a message ("Look :cat") to see matching emoji above it, in your languages; tap one to put it in
   the word's place.
 - Settings → Data and storage → Proxy → "Paste proxies" adds every proxy link you copied (`tg://proxy`, `t.me/proxy`,
@@ -35,8 +37,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   folder picker, with no storage permission, instead of Download/Pingogram; "Keep out of the gallery" keeps that
   folder's pictures and videos out of gallery apps. A folder that can no longer be reached falls back to
   Download/Pingogram, and the snackbar says so ("Couldn't reach Holiday; saved to Download/Pingogram").
-- A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded": pause or
-  resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
+- A Downloads page lists the files you download, from every chat, under "Downloading" and "Downloaded", photos and
+  videos by their thumbnails: pause or resume one or all of them, remove them from the list or also delete them from the phone, clear the downloaded ones,
   and tap a file to go to its message. Long-press a file to select several, or all, and pause, resume, remove or
   delete them together. A row at the top leads to Automatic download. Tapping the notification of the
   files on their way opens it, and so does Settings → Data and storage → Downloads, which says how many files are
