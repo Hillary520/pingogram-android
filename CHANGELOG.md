@@ -11,6 +11,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Added
 
+- Settings → Chat folders → Folder tabs → "Include muted chats", off by default: on, each folder tab's unread
+  counter includes muted chats too.
 - Settings → Appearance → Chats → "Chat wallpaper" opens your wallpaper page directly, and settings search finds it
   as "Chat wallpaper".
 - Voice messages and music play on when you leave the chat or the app, with their controls in the notification and on

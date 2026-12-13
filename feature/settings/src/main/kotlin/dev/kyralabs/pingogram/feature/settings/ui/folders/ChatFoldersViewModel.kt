@@ -90,8 +90,11 @@ class ChatFoldersViewModel
                 is ChatFoldersEvent.SetFolderTabStyle -> saveTabs { setFolderTabStyle(event.style) }
                 is ChatFoldersEvent.SetShowEditFoldersButton -> saveTabs { setShowEditFoldersButton(event.show) }
                 is ChatFoldersEvent.SetShowFolderTabCounters -> saveTabs { setShowFolderTabCounters(event.show) }
+                is ChatFoldersEvent.SetFolderTabCountersIncludeMuted -> saveMutedCounters(event.include)
             }
         }
+
+        private fun saveMutedCounters(include: Boolean) = saveTabs { setFolderTabCountersIncludeMuted(include) }
 
         /** Saves a folder tabs' setting, showing in a snackbar why it could not be saved. */
         private fun saveTabs(write: suspend ChatListSettingsRepository.() -> Outcome<Unit>) {

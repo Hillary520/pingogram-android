@@ -67,6 +67,12 @@ class FakeChatListSettingsRepository(
         return Outcome.Success(Unit)
     }
 
+    override suspend fun setFolderTabCountersIncludeMuted(include: Boolean): Outcome<Unit> {
+        failure?.let { return Outcome.Failure(it) }
+        settings.value = settings.value.copy(folderTabCountersIncludeMuted = include)
+        return Outcome.Success(Unit)
+    }
+
     override suspend fun setShowDraftsButton(show: Boolean): Outcome<Unit> {
         failure?.let { return Outcome.Failure(it) }
         settings.value = settings.value.copy(showDraftsButton = show)
