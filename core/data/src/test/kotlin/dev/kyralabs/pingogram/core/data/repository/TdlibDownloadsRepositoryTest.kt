@@ -21,7 +21,11 @@ import dev.kyralabs.pingogram.core.testing.TdApiFixtures.messagePhoto
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.messageText
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.messageVideo
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.messageVoiceNote
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.photo
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.photoSize
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.thumbnail
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.updateFile
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.video
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -124,7 +128,7 @@ class TdlibDownloadsRepositoryTest {
         }
 
     @Test
-    fun `a photo is any of its sizes, shown by its smallest, and videos and voice messages carry their own`() =
+    fun `a photo is any of its sizes, shown by a sharp one, and videos and voice messages carry their own`() =
         runTest {
             answer(
                 download(11, messagePhoto(), isPaused = true),
@@ -144,6 +148,41 @@ class TdlibDownloadsRepositoryTest {
             assertEquals(DownloadKind.VoiceNote to "audio/ogg", voice.kind to voice.mimeType)
             assertEquals("", voice.name)
             assertNull(voice.thumbnail)
+        }
+
+    @Test
+    fun `a photo is shown by a size that covers the row, never one too small to be sharp`() =
+        runTest {
+            val sizes =
+                arrayOf(
+                    photoSize("s", 90, 67, file(id = 9)),
+                    photoSize("m", 320, 240, file(id = 10)),
+                    photoSize("x", 800, 600, file(id = 11)),
+                )
+            val tiny = arrayOf(photoSize("s", 90, 67, file(id = 9)), photoSize("m", 120, 90, file(id = 12)))
+            answer(download(11, messagePhoto(photo(sizes))), download(9, messagePhoto(photo(tiny))))
+
+            val (photo, small) = repository().page(DownloadsFilter.Downloading).page().entries
+
+            assertEquals(10, photo.thumbnail?.id)
+            assertEquals(12, small.thumbnail?.id)
+        }
+
+    @Test
+    fun `a thumbnail that is a video is left to the minithumbnail`() =
+        runTest {
+            val clip = thumbnail(format = TdApi.ThumbnailFormatMpeg4())
+            answer(download(21, messageVideo(video(thumbnail = clip))))
+
+            val video =
+                repository()
+                    .page(DownloadsFilter.Downloading)
+                    .page()
+                    .entries
+                    .single()
+
+            assertNull(video.thumbnail)
+            assertEquals(Minithumbnail(40, 30, byteArrayOf(1, 2, 3)), video.minithumbnail)
         }
 
     @Test
