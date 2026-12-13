@@ -20,6 +20,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   or after the one playing (for a song, the chat's song before or after it).
 - The notification of a voice message playing says who sent it and in which chat (a song: its title and performer),
   and tapping it opens that chat at the message.
+- Type ":" and a word in a message ("Look :cat") to see matching emoji above it, in your languages; tap one to put it in
+  the word's place.
 - Settings → Data and storage → Proxy → "Paste proxies" adds every proxy link you copied (`tg://proxy`, `t.me/proxy`,
   `t.me/socks`) that isn't in your list yet. The clipboard is read only when you tap it, and none of them is turned on.
 - "View sticker set" in a sticker's message actions opens the sheet of its set, to add, share or remove it.
