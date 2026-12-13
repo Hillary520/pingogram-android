@@ -433,7 +433,9 @@ Pingogram must be measurably faster and lighter than the official app on the sam
 Binding budgets and techniques are in `docs/PERFORMANCE.md`; headline targets:
 
 - Cold start → chat list ≤ 1.2 s, warm start ≤ 400 ms (Macrobenchmark, Baseline + Startup Profiles shipped).
-- Chat list / conversation scroll at the display's native rate (60/90/120 Hz): P90 frame ≤ 8–10 ms, jank < 1%.
+- Chat list / conversation scroll at the display's native rate (60/90/120 Hz): stutter ≤ 0.5% (frames > 16 ms
+  late, `docs/adr/0042-stutter-instead-of-late-frames.md`), and for the chat list 0 frames > 32 ms; frame CPU P90
+  is reported, not budgeted (`docs/adr/0051-scroll-p90-informational.md`).
 - Open a cached chat ≤ 150 ms; optimistic send ≤ 50 ms.
 - Memory ≤ 120 MB idle, ≤ 250 MB in a 10k-message media chat; APK ≤ 53 MB arm64-v8a and
   ≤ 128 MB universal (raised from 35 MB for the call engine, owner 2026-10-22; set from the APKs with voice chats plus

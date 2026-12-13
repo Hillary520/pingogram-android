@@ -29,7 +29,8 @@ ADR 0042.
 2. **The user-felt measures stay gates.** Stutter (at most 0.5% of frames more than 16 ms late, ADR 0042) for both
    lists, and frames over 32 ms of CPU for the chat list (0 with the profile, at most 5 without), as §1 sets them.
 3. **The other frame figures keep the regression check.** P50, P95 and P99 of `frameDurationCpuMs` still fail a run
-   that is more than 10% above the baseline, so work that grows within a frame is still caught.
+   that is more than 10% above the baseline: the buffer wait is roughly the same from run to run, so a 10% rise in
+   them is work the app added (in the 2026-12-12 run, P95 fell 9–17%).
 4. **How it is applied.** `benchmark/budgets.json` drops `frameDurationCpuMs.P90` from the four scroll keys;
    `compare.py` leaves it out of the regression failures of scroll benchmarks and marks it as reported.
 

@@ -336,7 +336,7 @@ the misses for v2.7.0):
   benchmark's 261 MB median: graphics 95, native heap 84, code 38, Java heap 33, system 5. Find what holds the
   graphics and native memory (buffers and bitmaps; TDLib's caches and decoders), then the owner sets the budget in an
   ADR
-- [ ] Chat list scroll back under budget. Stutter is within budget again (2026-12-12, A/B/A on the S24 Ultra):
+- [x] Chat list scroll back under budget. Stutter is within budget again (2026-12-12, A/B/A on the S24 Ultra):
   0.49% → 0.03% with the profile and 1.18% → 0.22% without, frame CPU P99 27–35% lower, no journey regressed by more
   than 10%, "list at rest" frames 24 → 1 per mode. The cause was forums subscribing to their topics again each time
   another forum came on screen, each answer a new state, and the crossfade around the list recomposing it for every
@@ -344,8 +344,8 @@ the misses for v2.7.0):
   under 0.5 ms uncompiled and 0.01 ms cached, the clickable `ListItem`'s colors and transitions 0.09–0.34 ms), so the
   clickable `ListItem` stays. Frame CPU P90 (8.7 ms with the profile) is reported, not budgeted, as it counts the
   RenderThread's wait for a display buffer (buffer stuffing on 94–97% of frames;
-  `docs/adr/0051-scroll-p90-informational.md`). Left: the same run's frames over 32 ms against their budget (0 with
-  the profile, at most 5 without)
+  `docs/adr/0051-scroll-p90-informational.md`). Frames over 32 ms in the same run: 0 with the profile (budget 0), 1
+  without (budget 5) (2026-12-13)
 - [ ] `CallsAndStoriesBenchmark.recentCalls` measures frames: its trace had none in either mode
 - [ ] Bookmarks and opening a photo measured again: the account needs a bookmark and a recent photo in Saved
   Messages, or the Bookmarks journey's tap is fixed if the card shows and is not found
