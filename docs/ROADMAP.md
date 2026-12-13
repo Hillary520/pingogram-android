@@ -342,9 +342,10 @@ the misses for v2.7.0):
   another forum came on screen, each answer a new state, and the crossfade around the list recomposing it for every
   change of the list's content. A row's own first composition is cheap enough (`AnimatedOnChange` 0.2–1.9 ms, icons
   under 0.5 ms uncompiled and 0.01 ms cached, the clickable `ListItem`'s colors and transitions 0.09–0.34 ms), so the
-  clickable `ListItem` stays. Left: frame CPU P90 8.7 ms against 8 with the profile, which counts the RenderThread's
-  wait for a display buffer (buffer stuffing: the app runs ahead of the display on 94–97% of frames); the owner
-  decides in an ADR whether the P90 budget keeps counting that wait
+  clickable `ListItem` stays. Frame CPU P90 (8.7 ms with the profile) is reported, not budgeted, as it counts the
+  RenderThread's wait for a display buffer (buffer stuffing on 94–97% of frames;
+  `docs/adr/0051-scroll-p90-informational.md`). Left: the same run's frames over 32 ms against their budget (0 with
+  the profile, at most 5 without)
 - [ ] `CallsAndStoriesBenchmark.recentCalls` measures frames: its trace had none in either mode
 - [ ] Bookmarks and opening a photo measured again: the account needs a bookmark and a recent photo in Saved
   Messages, or the Bookmarks journey's tap is fixed if the card shows and is not found

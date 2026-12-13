@@ -5,8 +5,9 @@ device, while using less battery and data. "Optimized" is measured, not claimed:
 below has a Macrobenchmark, `dumpsys` or Perfetto check (§9). There is no device in CI, so the
 owner runs the benchmarks on their phone before each release (`docs/RELEASE.md`), and
 `tools/benchmark/compare.py` fails the run when a budget is missed or a figure regresses by more
-than 10% against that phone's baseline. Only the APK size budget is checked in CI, on every pull
-request (§8).
+than 10% against that phone's baseline; a scroll benchmark's frame CPU P90 is printed but fails
+neither (`docs/adr/0051-scroll-p90-informational.md`). Only the APK size budget is checked in CI,
+on every pull request (§8).
 
 ## 1. Budgets (release build, `foss`, Pixel-class 2022 mid-range reference device)
 
@@ -14,8 +15,8 @@ request (§8).
 |---|---|---|---|
 | Cold start → chat list drawn | ≤ 1.2 s (`timeToFullDisplay`) | ≤ 1.2 s | Macrobenchmark `StartupBenchmark`, `reportFullyDrawn()` after first chat list frame |
 | Warm start | ≤ 400 ms | ≤ 400 ms | same |
-| Chat list scroll (1000 chats) | P90 frame ≤ 8 ms @120 Hz, 0 frames > 32 ms, stutter ≤ 0.5% (frames > 16 ms late; `docs/adr/0042-stutter-instead-of-late-frames.md`) | P90 ≤ 11 ms, ≤ 5 frames > 32 ms, stutter ≤ 0.5% | `ChatListScrollBenchmark` (frame timing) |
-| Conversation scroll (10k messages, mixed media) | P90 ≤ 10 ms, stutter ≤ 0.5% (frames > 16 ms late; ADR 0042) | P90 ≤ 10 ms, stutter ≤ 0.5% | same |
+| Chat list scroll (1000 chats) | 0 frames > 32 ms, stutter ≤ 0.5% (frames > 16 ms late; `docs/adr/0042-stutter-instead-of-late-frames.md`); frame CPU P90 reported, not budgeted (`docs/adr/0051-scroll-p90-informational.md`) | ≤ 5 frames > 32 ms, stutter ≤ 0.5% | `ChatListScrollBenchmark` (frame timing) |
+| Conversation scroll (10k messages, mixed media) | stutter ≤ 0.5% (frames > 16 ms late; ADR 0042); frame CPU P90 reported (ADR 0051) | stutter ≤ 0.5% | same |
 | Open chat (tap → first messages visible) | ≤ 150 ms with cached history | ≤ 250 ms | `OpenChatBenchmark`: `TraceSectionMetric("openChat")`, an async section from the tap in the chat list (`:app`) to the frame after the first messages (`feature:chat`) |
 | Send text message (tap → bubble shown) | ≤ 50 ms (optimistic) | ≤ 55 ms | `SendMessageBenchmark`: `TraceSectionMetric("sendMessage")`, an async section from the composer's send (`feature:chat`'s `ChatComposer`) to the frame after the bubble on its way shows (`SendMessageTraceEffect`), sending to Saved Messages and deleting each message after |
 | Memory, chat list idle | ≤ 120 MB PSS | — | `ChatListIdleMemoryBenchmark` (`dumpsys meminfo` on the chat list left idle, §9), on the owner's phone before each release |
