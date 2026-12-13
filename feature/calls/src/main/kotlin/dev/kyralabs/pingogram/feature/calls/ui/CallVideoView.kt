@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -54,11 +55,14 @@ internal fun CallVideoView(
         onStopOrDispose { if (SinkOwners.release(owner, renderer)) onSink(null) }
     }
     val aspect = if (fit) renderer.frameAspect.floatValue else 0f
-    AndroidView(
-        factory = { context -> TextureView(context).apply { surfaceTextureListener = renderer.surface } },
-        update = { renderer.setMirror(mirror) },
-        modifier = if (aspect > 0f) modifier.wrapContentSize().aspectRatio(aspect) else modifier,
-    )
+    // Switching slots (e.g. Self -> Remote on answer) creates a new renderer, so recreate the TextureView to attach.
+    key(renderer) {
+        AndroidView(
+            factory = { context -> TextureView(context).apply { surfaceTextureListener = renderer.surface } },
+            update = { renderer.setMirror(mirror) },
+            modifier = if (aspect > 0f) modifier.wrapContentSize().aspectRatio(aspect) else modifier,
+        )
+    }
 }
 
 /** A video's place on one screen (its activity): views of the same [name] there feed the same sink. */

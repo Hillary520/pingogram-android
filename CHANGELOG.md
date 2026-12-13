@@ -135,6 +135,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- Placing a video call now shows the other person's video once they answer instead of staying on your own camera.
 - A long sticker set, and any other sheet opened over a chat (forward, share, invite link), no longer stretches over
   the status bar.
 - Making or ending a call no longer closes the app on some phones.
