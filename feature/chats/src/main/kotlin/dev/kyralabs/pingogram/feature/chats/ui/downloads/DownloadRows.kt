@@ -40,6 +40,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import dev.kyralabs.pingogram.core.domain.model.DownloadKind
 import dev.kyralabs.pingogram.core.domain.model.FileState
+import dev.kyralabs.pingogram.core.ui.component.SelectableLeading
 import dev.kyralabs.pingogram.core.ui.image.BlurredMinithumbnail
 import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.sizes
@@ -53,8 +54,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * one item with pause or resume, "Remove from downloads" and "Delete from phone" as its custom actions.
  *
  * A long press selects it, with a toggle haptic, and starts selection mode ([selectionMode]), where a tap selects or
- * deselects it; [selected], it takes the list item's selected colors and shape. Screen readers hear it as a check box
- * then.
+ * deselects it; [selected], it takes the list item's selected colors and shape and its picture morphs into the check.
+ * Screen readers hear it as a check box then.
  */
 @Composable
 internal fun DownloadFileRow(
@@ -93,7 +94,7 @@ internal fun DownloadFileRow(
             ),
         onLongClick = select,
         colors = selectedColors(selected),
-        leadingContent = { DownloadPreview(row) },
+        leadingContent = { DownloadPreview(row, selected) },
         supportingContent = {
             Text(
                 text = detail,
@@ -220,13 +221,21 @@ private fun selectedColors(selected: Boolean): ListItemColors {
 
 /**
  * The row's start, `avatarMedium` wide: a picture's blurred minithumbnail with `medium` corners, or the kind's symbol
- * on a `primaryContainer` circle as files show in chats, as wide. Decorative.
+ * on a `primaryContainer` circle as files show in chats, as wide; [selected], it morphs into the check as a selected
+ * avatar does ([SelectableLeading]). Decorative.
  */
 @Composable
-private fun DownloadPreview(row: DownloadRow) {
+private fun DownloadPreview(
+    row: DownloadRow,
+    selected: Boolean,
+) {
     val colors = MaterialTheme.colorScheme
     val minithumbnail = row.entry.minithumbnail
-    Box(Modifier.size(MaterialTheme.sizes.avatarMedium), contentAlignment = Alignment.Center) {
+    SelectableLeading(
+        selected = selected,
+        size = MaterialTheme.sizes.avatarMedium,
+        corner = if (minithumbnail != null) MaterialTheme.shapes.medium.topStart else null,
+    ) {
         if (minithumbnail != null) {
             BlurredMinithumbnail(
                 minithumbnail = minithumbnail,
