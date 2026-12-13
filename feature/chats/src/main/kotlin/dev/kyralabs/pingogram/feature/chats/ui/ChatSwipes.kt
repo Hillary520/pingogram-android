@@ -98,6 +98,14 @@ internal fun ChatListItemModel.rowActionFor(swipe: SwipeAction): ChatRowAction? 
         SwipeAction.None -> null
     }
 
+/** Unread count shown on [this] folder tab under [swipes], or 0 while counters are off. */
+internal fun FolderTab.shownUnreadCount(swipes: ChatSwipes): Int =
+    when {
+        !swipes.folderCounters -> 0
+        swipes.folderCountersIncludeMuted -> allUnreadCount
+        else -> unreadCount
+    }
+
 /** [first] where the row has it, else [second] where it has that, else nothing. */
 private fun ChatListItemModel.either(
     first: ChatRowAction,

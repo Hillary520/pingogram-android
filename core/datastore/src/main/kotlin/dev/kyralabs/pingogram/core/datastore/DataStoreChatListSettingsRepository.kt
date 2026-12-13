@@ -27,6 +27,7 @@ import javax.inject.Singleton
  * defaults.
  */
 @Singleton
+@Suppress("TooManyFunctions") // One setter per setting in ChatListSettingsRepository.
 class DataStoreChatListSettingsRepository
     @Inject
     constructor(

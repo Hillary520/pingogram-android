@@ -83,18 +83,39 @@ class ChatFoldersViewModel
 
         fun onEvent(event: ChatFoldersEvent) {
             when (event) {
-                ChatFoldersEvent.Retry -> if (uiState.value is ChatFoldersUiState.Error) retries.update { it + 1 }
-                is ChatFoldersEvent.Reorder -> reorder(event.folderIds)
-                is ChatFoldersEvent.Move -> move(event.id, event.up)
-                is ChatFoldersEvent.AddRecommended -> addRecommended(event.key)
-                is ChatFoldersEvent.SetFolderTabStyle -> saveTabs { setFolderTabStyle(event.style) }
-                is ChatFoldersEvent.SetShowEditFoldersButton -> saveTabs { setShowEditFoldersButton(event.show) }
-                is ChatFoldersEvent.SetShowFolderTabCounters -> saveTabs { setShowFolderTabCounters(event.show) }
-                is ChatFoldersEvent.SetFolderTabCountersIncludeMuted -> saveMutedCounters(event.include)
+                ChatFoldersEvent.Retry -> {
+                    if (uiState.value is ChatFoldersUiState.Error) retries.update { it + 1 }
+                }
+
+                is ChatFoldersEvent.Reorder -> {
+                    reorder(event.folderIds)
+                }
+
+                is ChatFoldersEvent.Move -> {
+                    move(event.id, event.up)
+                }
+
+                is ChatFoldersEvent.AddRecommended -> {
+                    addRecommended(event.key)
+                }
+
+                is ChatFoldersEvent.SetFolderTabStyle -> {
+                    saveTabs { setFolderTabStyle(event.style) }
+                }
+
+                is ChatFoldersEvent.SetShowEditFoldersButton -> {
+                    saveTabs { setShowEditFoldersButton(event.show) }
+                }
+
+                is ChatFoldersEvent.SetShowFolderTabCounters -> {
+                    saveTabs { setShowFolderTabCounters(event.show) }
+                }
+
+                is ChatFoldersEvent.SetFolderTabCountersIncludeMuted -> {
+                    saveTabs { setFolderTabCountersIncludeMuted(event.include) }
+                }
             }
         }
-
-        private fun saveMutedCounters(include: Boolean) = saveTabs { setFolderTabCountersIncludeMuted(include) }
 
         /** Saves a folder tabs' setting, showing in a snackbar why it could not be saved. */
         private fun saveTabs(write: suspend ChatListSettingsRepository.() -> Outcome<Unit>) {

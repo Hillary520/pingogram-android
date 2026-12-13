@@ -408,13 +408,6 @@ private fun tabDescription(
     return stringResource(R.string.chat_list_a11y_tab, label, unread)
 }
 
-private fun FolderTab.shownUnreadCount(swipes: ChatSwipes): Int =
-    when {
-        !swipes.folderCounters -> 0
-        swipes.folderCountersIncludeMuted -> allUnreadCount
-        else -> unreadCount
-    }
-
 @PingogramPreviews
 @Composable
 private fun FolderTabsPreview() {
