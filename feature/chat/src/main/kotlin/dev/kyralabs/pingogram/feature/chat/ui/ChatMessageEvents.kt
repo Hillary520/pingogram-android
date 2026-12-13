@@ -29,6 +29,7 @@ internal class ChatMessageEvents(
             is ChatEvent.Reply -> messageActions.reply(event.messageId)
             is ChatEvent.Copy -> messageActions.copy(event.messageId)
             is ChatEvent.ShowStickerSet -> messageActions.showStickerSet(event.messageId)
+            is ChatEvent.OpenStickerSet -> messageActions.openStickerSet(event.setId)
             is ChatEvent.Edit -> messageActions.edit(event.messageId)
             is ChatEvent.Pin -> messageActions.pin(event.messageId, event.onlyForSelf)
             is ChatEvent.Unpin -> messageActions.unpin(event.messageId)
