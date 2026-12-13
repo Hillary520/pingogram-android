@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.feature.chat.ui.content
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ import dev.kyralabs.pingogram.core.ui.sticker.AnimatedSticker
 import dev.kyralabs.pingogram.core.ui.sticker.AnimatedStickers
 import dev.kyralabs.pingogram.core.ui.sticker.LocalAnimatedStickers
 import dev.kyralabs.pingogram.core.ui.theme.sizes
+import dev.kyralabs.pingogram.feature.chat.R
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
@@ -45,12 +47,14 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  *   one, a rounded tonal shape ([StickerStandIn]); it fades out as the picture fades in. Stickers have transparent
  *   backgrounds, so nothing else is drawn behind them, and they are never dimmed in dark theme: they are artwork.
  *
- * Screen readers hear "😀 Sticker".
+ * Tapping a sticker of a set calls [onOpenSet], which opens the set's sheet; screen readers hear "😀 Sticker", with
+ * "View sticker set" as its action.
  */
 @Composable
 internal fun MessageSticker(
     content: MessageContent.Sticker,
     modifier: Modifier = Modifier,
+    onOpenSet: (() -> Unit)? = null,
 ) {
     val sticker = content.sticker
     val description =
@@ -62,7 +66,16 @@ internal fun MessageSticker(
     StickerImage(
         sticker = sticker,
         displaySize = fitInSquare(sticker.width, sticker.height, MaterialTheme.sizes.sticker),
-        modifier = modifier.imageSemantics(description),
+        modifier =
+            modifier
+                .then(
+                    onOpenSet?.let {
+                        Modifier.clickable(
+                            onClickLabel = stringResource(R.string.message_action_sticker_set),
+                            onClick = it,
+                        )
+                    } ?: Modifier,
+                ).imageSemantics(description),
         playVideo = true,
     )
 }

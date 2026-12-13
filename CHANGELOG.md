@@ -55,6 +55,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Changed
 
+- Tapping a sticker in a chat opens its sticker set at once. A sticker that belongs to no set still shows its time on
+  a tap and reacts on a double tap.
 - The chat list no longer stutters a moment after it stops scrolling, and a forum's topics no longer load again
   each time another forum comes into view.
 - Settings → Appearance → "Chat appearance" no longer names the wallpaper: the "Chat wallpaper" row below it shows
@@ -131,6 +133,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- A long sticker set, and any other sheet opened over a chat (forward, share, invite link), no longer stretches over
+  the status bar.
 - Making or ending a call no longer closes the app on some phones.
 - A chat no longer jumps when a reaction is added to a message on screen or its reactions go away: the messages
   above it stay where they are, and the newer ones below make room.
