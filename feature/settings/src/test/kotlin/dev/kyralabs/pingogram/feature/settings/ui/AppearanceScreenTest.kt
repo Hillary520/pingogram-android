@@ -260,15 +260,14 @@ class AppearanceScreenTest {
     }
 
     @Test
-    fun `the Chat appearance row sums up the chat settings and opens their page`() {
+    fun `the Chat appearance row sums up the text size and corners, leaving the wallpaper to its own row`() {
         setScreen(AppearanceSettings(chat = ChatAppearance(textScale = 1.2f, wallpaper = ChatWallpaper.Primary)))
+        val row = hasText(string(R.string.settings_chat_appearance))
 
+        composeRule.onNode(row and hasText("120% text", substring = true)).performScrollTo().assertExists()
         composeRule
-            .onNode(
-                hasText("120% text", substring = true) and
-                    hasText(string(R.string.settings_chat_wallpaper_primary), substring = true),
-            ).performScrollTo()
-            .assertExists()
+            .onNode(row and hasText(string(R.string.settings_chat_wallpaper_primary), substring = true))
+            .assertDoesNotExist()
         node(R.string.settings_chat_appearance).performScrollTo().performClick()
 
         assertEquals(1, chatAppearanceOpened)

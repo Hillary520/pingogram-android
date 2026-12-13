@@ -92,14 +92,15 @@ class DocumentDownloadsFolderRepository
             mimeType: String,
         ): FolderSave =
             withContext(io) {
-                val treeUri = settings.folder.first()?.treeUri ?: return@withContext FolderSave.NoFolder
+                val chosen = settings.folder.first() ?: return@withContext FolderSave.NoFolder
+                val treeUri = chosen.treeUri
                 val document = guardedOrNull { documents.create(treeUri, name, mimeType) }
                 val written =
                     document?.let { created ->
                         guardedOrNull { documents.openOutput(created).use { output -> source.copyInto(output) } }
                     }
                 if (document != null && written == null) guardedOrNull { documents.delete(document) }
-                if (written != null) FolderSave.Saved else FolderSave.Unreachable
+                if (written != null) FolderSave.Saved else FolderSave.Unreachable(chosen.name)
             }
 
         /** Gives back the grant to folder [treeUri]. */
@@ -138,7 +139,16 @@ class DocumentDownloadsFolderRepository
     }
 
 /** What came of saving a file into the chosen folder ([DocumentDownloadsFolderRepository.save]). */
-internal enum class FolderSave { Saved, NoFolder, Unreachable }
+internal sealed interface FolderSave {
+    data object Saved : FolderSave
+
+    data object NoFolder : FolderSave
+
+    /** The folder, called [name], could not be written. */
+    data class Unreachable(
+        val name: String,
+    ) : FolderSave
+}
 
 /** Copies this file into [output], answering how many bytes. */
 private fun File.copyInto(output: OutputStream): Long = inputStream().use { it.copyTo(output) }
