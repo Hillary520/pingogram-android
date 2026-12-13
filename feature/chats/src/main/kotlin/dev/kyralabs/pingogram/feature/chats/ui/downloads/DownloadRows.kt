@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -20,11 +21,14 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,11 +42,18 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
 import dev.kyralabs.pingogram.core.domain.model.DownloadKind
+import dev.kyralabs.pingogram.core.domain.model.FileRef
 import dev.kyralabs.pingogram.core.domain.model.FileState
+import dev.kyralabs.pingogram.core.domain.model.Minithumbnail
 import dev.kyralabs.pingogram.core.ui.component.SelectableLeading
 import dev.kyralabs.pingogram.core.ui.image.BlurredMinithumbnail
+import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
 import dev.kyralabs.pingogram.core.ui.text.userContent
+import dev.kyralabs.pingogram.core.ui.theme.pingogramColors
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.feature.chats.R
 import dev.kyralabs.pingogram.core.ui.R as UiR
@@ -220,9 +231,9 @@ private fun selectedColors(selected: Boolean): ListItemColors {
 }
 
 /**
- * The row's start, `avatarMedium` wide: a picture's blurred minithumbnail with `medium` corners, or the kind's symbol
- * on a `primaryContainer` circle as files show in chats, as wide; [selected], it morphs into the check as a selected
- * avatar does ([SelectableLeading]). Decorative.
+ * The row's start, `avatarMedium` wide: a picture's thumbnail with `medium` corners, sharp over its blurred
+ * minithumbnail once it is on the device, or the kind's symbol on a `primaryContainer` circle as files show in chats,
+ * as wide; [selected], it morphs into the check as a selected avatar does ([SelectableLeading]). Decorative.
  */
 @Composable
 private fun DownloadPreview(
@@ -230,18 +241,15 @@ private fun DownloadPreview(
     selected: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
-    val minithumbnail = row.entry.minithumbnail
+    val entry = row.entry
+    val hasPicture = entry.thumbnail != null || entry.minithumbnail != null
     SelectableLeading(
         selected = selected,
         size = MaterialTheme.sizes.avatarMedium,
-        corner = if (minithumbnail != null) MaterialTheme.shapes.medium.topStart else null,
+        corner = if (hasPicture) MaterialTheme.shapes.medium.topStart else null,
     ) {
-        if (minithumbnail != null) {
-            BlurredMinithumbnail(
-                minithumbnail = minithumbnail,
-                fallback = colors.surfaceContainerHighest,
-                modifier = Modifier.matchParentSize().clip(MaterialTheme.shapes.medium),
-            )
+        if (hasPicture) {
+            DownloadPicture(entry.thumbnail, entry.minithumbnail)
         } else {
             Box(
                 modifier =
@@ -250,9 +258,46 @@ private fun DownloadPreview(
                         .background(colors.primaryContainer, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(row.entry.kind.icon), contentDescription = null, tint = colors.onPrimaryContainer)
+                Icon(painterResource(entry.kind.icon), contentDescription = null, tint = colors.onPrimaryContainer)
             }
         }
+    }
+}
+
+/**
+ * A file's picture in the row's box: its [minithumbnail] blurred (or `surfaceContainerHighest` without one), and its
+ * [thumbnail] over it, decoded at the box's size, the media color filter on as for the conversation's photos.
+ */
+@Composable
+private fun BoxScope.DownloadPicture(
+    thumbnail: FileRef?,
+    minithumbnail: Minithumbnail?,
+) {
+    val shape = MaterialTheme.shapes.medium
+    val fallback = MaterialTheme.colorScheme.surfaceContainerHighest
+    val picture = Modifier.matchParentSize().clip(shape)
+    if (minithumbnail != null) {
+        BlurredMinithumbnail(minithumbnail = minithumbnail, fallback = fallback, modifier = picture)
+    } else {
+        Box(picture.background(fallback))
+    }
+    if (thumbnail != null) {
+        val sizePx = with(LocalDensity.current) { MaterialTheme.sizes.avatarMedium.roundToPx() }
+        val context = LocalPlatformContext.current
+        AsyncImage(
+            model =
+                remember(context, thumbnail.id, sizePx) {
+                    ImageRequest
+                        .Builder(context)
+                        .data(TdlibFileImage(thumbnail.id))
+                        .size(sizePx)
+                        .build()
+                },
+            contentDescription = null,
+            modifier = picture,
+            contentScale = ContentScale.Crop,
+            colorFilter = MaterialTheme.pingogramColors.mediaColorFilter,
+        )
     }
 }
 
