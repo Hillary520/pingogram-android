@@ -7,6 +7,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.MediaStore
 import dev.kyralabs.pingogram.core.data.backup.DocumentBackupFolderRepositoryTest.MemoryDocuments
+import dev.kyralabs.pingogram.core.domain.model.DownloadsSave
 import dev.kyralabs.pingogram.core.domain.model.SavedDownloadsFolder
 import dev.kyralabs.pingogram.core.domain.model.SharedFile
 import dev.kyralabs.pingogram.core.testing.FakeDownloadsFolderSettingsRepository
@@ -166,7 +167,7 @@ class AndroidSharedStorageRepositoryTest {
                     SharedFile(file("Report 2026.pdf").path, "application/pdf", "Report 2026"),
                 )
 
-            assertTrue(saved)
+            assertEquals(DownloadsSave.Saved, saved)
             val (collection, values) = store.inserted.single()
             assertEquals(DOWNLOADS, collection)
             assertEquals("Report 2026.pdf", values.getAsString(MediaStore.MediaColumns.DISPLAY_NAME))
@@ -193,7 +194,7 @@ class AndroidSharedStorageRepositoryTest {
             val saved =
                 actions().saveToDownloads(SharedFile(file("Report 2026.pdf").path, "application/pdf", "Report 2026"))
 
-            assertTrue(saved)
+            assertEquals(DownloadsSave.Saved, saved)
             val document = documents.files(TREE).single()
             assertEquals("Report 2026.pdf", document.name)
             assertArrayEquals(bytes, documents.contents.getValue(document.document))
@@ -201,7 +202,7 @@ class AndroidSharedStorageRepositoryTest {
         }
 
     @Test
-    fun `a chosen folder that is gone leaves the file in Download-Pingogram`() =
+    fun `a chosen folder that is gone leaves the file in Download-Pingogram and says so`() =
         runTest {
             val store = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
             shadowOf(context.contentResolver).registerOutputStream(DOWNLOAD_ITEM, ByteArrayOutputStream())
@@ -209,8 +210,20 @@ class AndroidSharedStorageRepositoryTest {
 
             val saved = actions().saveToDownloads(SharedFile(file("notes.txt").path, "text/plain", "notes"))
 
-            assertTrue(saved)
+            assertEquals(DownloadsSave.FellBack("Holiday"), saved)
             assertEquals(DOWNLOADS, store.inserted.single().first)
+        }
+
+    @Test
+    fun `a file neither the chosen folder nor Download-Pingogram takes is a failure`() =
+        runTest {
+            val store = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+            store.refuses = true
+            settings.folder.value = SavedDownloadsFolder(TREE, "Holiday")
+
+            val saved = actions().saveToDownloads(SharedFile(file("notes.txt").path, "text/plain", "notes"))
+
+            assertEquals(DownloadsSave.Failed, saved)
         }
 
     @Test
