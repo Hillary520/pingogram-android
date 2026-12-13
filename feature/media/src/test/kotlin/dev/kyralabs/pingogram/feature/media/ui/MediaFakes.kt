@@ -14,6 +14,7 @@ import dev.kyralabs.pingogram.core.domain.model.ChatMediaPage
 import dev.kyralabs.pingogram.core.domain.model.ChatReportResult
 import dev.kyralabs.pingogram.core.domain.model.DeleteChatOptions
 import dev.kyralabs.pingogram.core.domain.model.DownloadPriority
+import dev.kyralabs.pingogram.core.domain.model.DownloadsSave
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.FileUpload
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
@@ -428,7 +429,7 @@ class FakeSharedStorageRepository : SharedStorageRepository {
         return onSave(file)
     }
 
-    override suspend fun saveToDownloads(file: SharedFile): Boolean = unused()
+    override suspend fun saveToDownloads(file: SharedFile): DownloadsSave = unused()
 }
 
 /**

@@ -47,7 +47,7 @@
     <string name="settings_section_colors">Цвета</string>
     <string name="settings_chat_appearance">Оформление чата</string>
     <string name="settings_section_chats">Чаты</string>
-    <string name="settings_chat_appearance_summary">\'Текст %1$s · %2$s · %3$s\'</string>
+    <string name="settings_chat_appearance_summary">\'Текст %1$s · %2$s\'</string>
     <string name="settings_chat_section_messages">Сообщения</string>
     <string name="settings_group_bubbles">Пузыри в группах</string>
     <string name="settings_appearance_reset">Сбросить</string>

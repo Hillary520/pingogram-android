@@ -113,7 +113,7 @@ internal fun Context.selectionNotice(
 /**
  * One snackbar once a save ended (`docs/DESIGN_SYSTEM.md` §6 "Selection mode"): "Saved to Downloads", "5 files saved to
  * Downloads", "3 photos and videos saved to the gallery", "4 of 5 files saved to Downloads" where some could not be,
- * or that none could be.
+ * that none could be, or that they went into Download/Pingogram instead of an unreachable folder ([fellBackNotice]).
  */
 private fun savedNotice(
     effect: SelectionEffect,
@@ -122,6 +122,10 @@ private fun savedNotice(
     when (effect) {
         is SelectionEffect.Saved -> {
             when {
+                effect.unreachableFolder != null -> {
+                    fellBackNotice(effect, effect.unreachableFolder, resources)
+                }
+
                 effect.count < effect.of -> {
                     resources.getQuantityString(R.plurals.save_done_partial, effect.of, effect.count, effect.of)
                 }
@@ -150,6 +154,29 @@ private fun savedNotice(
 
         else -> {
             resources.getString(R.string.save_failed)
+        }
+    }
+
+/**
+ * "Couldn't reach Holiday; saved to Download/Pingogram" (`docs/DESIGN_SYSTEM.md` §6 "Downloads", "Folder and gallery"):
+ * the files [effect] counts went there because the folder chosen for Downloads, [folder], could not be reached.
+ */
+private fun fellBackNotice(
+    effect: SelectionEffect.Saved,
+    folder: String,
+    resources: Resources,
+): String =
+    when {
+        effect.count < effect.of -> {
+            resources.getQuantityString(R.plurals.save_fell_back_partial, effect.of, folder, effect.count, effect.of)
+        }
+
+        effect.count == 1 -> {
+            resources.getString(R.string.save_fell_back, folder)
+        }
+
+        else -> {
+            resources.getQuantityString(R.plurals.save_fell_back_many, effect.count, folder, effect.count)
         }
     }
 
