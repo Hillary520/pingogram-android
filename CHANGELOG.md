@@ -135,6 +135,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- Incoming audio in calls and voice chats now plays through the speaker or earpiece instead of staying silent.
 - A long sticker set, and any other sheet opened over a chat (forward, share, invite link), no longer stretches over
   the status bar.
 - Making or ending a call no longer closes the app on some phones.
