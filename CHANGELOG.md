@@ -12,6 +12,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Added
 
 - Touch and hold Mentions & replies in the Chats header to mark every unread mention as read.
+- Settings → Chat folders → Folder tabs → "Include muted chats", off by default: on, each folder tab's unread
+  counter includes muted chats too.
 - Pasting an image, GIF or file into the message field opens the attach preview to send it.
 - Search has a Channels tab. Before you type it lists the channels you're in, archived ones too; as you type it
   finds them under "Your channels", then public channels under "Global search".
@@ -151,6 +153,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- Incoming and ongoing video call notifications now show as video calls instead of voice calls.
 - Placing a video call now shows the other person's video once they answer instead of staying on your own camera.
 - Incoming audio in calls and voice chats now plays through the speaker or earpiece instead of staying silent.
 - A long sticker set, and any other sheet opened over a chat (forward, share, invite link), no longer stretches over
