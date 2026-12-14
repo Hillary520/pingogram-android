@@ -283,9 +283,7 @@ private fun ChatListBody(
                 // First, so it is measured before the lists, which read its height in the same pass; drawn above
                 // them, and reached first by screen readers.
                 if (showsTabs) {
-                    // The same modifier while the padding is: the bar then skips when only the rows change.
-                    val barModifier = remember(sheetPadding, tabsAtBottom) { folderBarModifier(sheetPadding, tabsAtBottom) }
-                    FolderBar(uiState.folderBar, onEvent, onEditFolder, folderBar, barModifier, atBottom = tabsAtBottom)
+                    ChatsFolderBar(uiState.folderBar, onEvent, onEditFolder, folderBar, sheetPadding, tabsAtBottom)
                 }
                 Box(Modifier.fillMaxSize().folderSwipe(uiState, folderSwitch, neighbours, onEvent)) {
                     folderLists.of(state.selectedFolderId)(
@@ -323,18 +321,29 @@ private fun ChatListBody(
     }
 }
 
-private fun BoxScope.folderBarModifier(
+@Composable
+private fun BoxScope.ChatsFolderBar(
+    state: FolderBarState,
+    onEvent: (ChatListEvent) -> Unit,
+    onEditFolder: ((folderId: Int?) -> Unit)?,
+    space: FolderBarSpace,
     sheetPadding: PaddingValues,
     atBottom: Boolean,
-): Modifier =
-    if (atBottom) {
-        Modifier
-            .align(Alignment.BottomCenter)
-            .padding(sheetPadding.sidesOnly())
-            .padding(bottom = sheetPadding.calculateBottomPadding())
-    } else {
-        Modifier.padding(sheetPadding.sidesOnly())
-    }
+) {
+    // The same modifier while the padding is: the bar then skips when only the rows change.
+    val barModifier =
+        remember(sheetPadding, atBottom) {
+            if (atBottom) {
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(sheetPadding.sidesOnly())
+                    .padding(bottom = sheetPadding.calculateBottomPadding())
+            } else {
+                Modifier.padding(sheetPadding.sidesOnly())
+            }
+        }
+    FolderBar(state, onEvent, onEditFolder, space, barModifier, atBottom = atBottom)
+}
 
 /**
  * The story rings ([stories]) and the archive row ([archive], read in the row; none without), then the chats ([items])
