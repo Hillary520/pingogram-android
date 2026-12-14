@@ -1,5 +1,3 @@
-@file:Suppress("TooManyFunctions")
-
 package dev.kyralabs.pingogram.core.notifications
 
 import android.app.Notification
@@ -82,7 +80,7 @@ class CallNotificationBuilder
             val notification =
                 base(PingogramChannel.Calls, content)
                     .setStyle(style)
-                    .setContentText(context.getString(incomingText(rings, isVideo)))
+                    .setContentText(context.getString(incomingCallText(rings, isVideo)))
                     .apply {
                         if (rings && fullScreen) setFullScreenIntent(content, true)
                         if (!rings) setSilent(true)
@@ -111,7 +109,7 @@ class CallNotificationBuilder
             val notification =
                 base(PingogramChannel.Calls, content)
                     .setContentTitle(caller.name)
-                    .setContentText(context.getString(incomingText(rings, isVideo)))
+                    .setContentText(context.getString(incomingCallText(rings, isVideo)))
                     .apply { caller.icon?.let { setLargeIcon(it.toIcon(context)) } }
                     .addPerson(caller)
                     .addAction(decline)
@@ -203,17 +201,6 @@ class CallNotificationBuilder
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 .build()
-
-        private fun incomingText(
-            rings: Boolean,
-            isVideo: Boolean,
-        ): Int =
-            when {
-                rings && isVideo -> R.string.call_notification_incoming_video
-                rings -> R.string.call_notification_incoming
-                isVideo -> R.string.call_notification_incoming_video_focus
-                else -> R.string.call_notification_incoming_focus
-            }
 
         private fun base(
             channel: PingogramChannel,
