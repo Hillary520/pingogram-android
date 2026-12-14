@@ -5,6 +5,8 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -307,6 +314,28 @@ internal fun HeaderMentionsButton(
                     shape = MenuDefaults.itemShape(0, 1).shape,
                     leadingIcon = { Icon(painterResource(UiR.drawable.ic_mark_chat_read), contentDescription = null) },
                 )
+            }
+        }
+    }
+}
+
+internal fun Modifier.longPressAction(
+    onLongClick: (() -> Unit)?,
+    haptics: HapticFeedback,
+): Modifier {
+    if (onLongClick == null) return this
+    return pointerInput(onLongClick, haptics) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (down.isConsumed) return@awaitEachGesture
+            if (currentEvent.buttons.isSecondaryPressed) {
+                down.consume()
+                onLongClick()
+                consumeUntilUp()
+            } else if (awaitLongPress(down)) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onLongClick()
+                consumeUntilUp()
             }
         }
     }
