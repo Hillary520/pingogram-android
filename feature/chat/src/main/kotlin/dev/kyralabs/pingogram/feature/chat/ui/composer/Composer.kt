@@ -382,11 +382,8 @@ private fun Composer(
     // Read by the pill and the button only, so the first letter typed recomposes them and not this row.
     val canSend = remember(text) { derivedStateOf { !text.isBlank } }
     val focusRequester = rememberFocusRequester(focus)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.small),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-        verticalAlignment = Alignment.Bottom,
-    ) {
+    val gap = MaterialTheme.spacing.small
+    Row(Modifier.fillMaxWidth().padding(gap), Arrangement.spacedBy(gap), Alignment.Bottom) {
         // The pill and the recording bar crossfade in place as a recording starts and ends.
         StateCrossfade(
             targetState = voice.recording,
