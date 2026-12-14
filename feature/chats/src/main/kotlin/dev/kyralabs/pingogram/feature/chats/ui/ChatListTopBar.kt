@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,13 +50,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -102,6 +112,7 @@ internal fun ChatListScreenTopBar(
                 scrollBehavior = scrollBehavior,
                 onClearSelection = clearSelection,
                 onOpenArchive = { onEvent(ChatListEvent.OpenArchive) },
+                onMarkAllMentionsRead = { onEvent(ChatListEvent.MarkAllMentionsRead) },
                 summary = summary,
                 actions = headerActions,
             )
@@ -144,6 +155,7 @@ internal fun ChatListTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onClearSelection: () -> Unit,
     onOpenArchive: () -> Unit = {},
+    onMarkAllMentionsRead: () -> Unit = {},
     summary: () -> ChatListSummary = { ChatListSummary() },
     actions: ChatListHeaderActions? = null,
 ) {
@@ -198,7 +210,11 @@ internal fun ChatListTopBar(
                 actions = {
                     if (selectedCount == null) {
                         state.hiddenArchive?.let { HiddenArchiveButton(it, onOpenArchive) }
-                        HeaderMentionsButton(summary, onClick = { actions?.openMentions?.invoke() })
+                        HeaderMentionsButton(
+                            summary = summary,
+                            onClick = { actions?.openMentions?.invoke() },
+                            onMarkAllRead = onMarkAllMentionsRead,
+                        )
                         if (LocalChatSwipes.current.draftsButton) {
                             HeaderDraftsButton(summary, onClick = { actions?.openDrafts?.invoke() })
                         }
@@ -350,23 +366,31 @@ internal fun TopBarAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: (() -> String)? = null,
+    onLongClick: (() -> Unit)? = null,
+    customActions: (() -> List<CustomAccessibilityAction>)? = null,
     badge: (@Composable () -> Unit)? = null,
     icon: @Composable () -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
+        enableUserInput = onLongClick == null,
     ) {
         // 48 dp tonal circles (docs/DESIGN_SYSTEM.md §13.2).
         val size = tabHeaderActionSize()
-        Box(modifier) {
+        Box(modifier.longPressAction(onLongClick, haptics)) {
             FilledTonalIconButton(
                 onClick = onClick,
                 modifier =
                     Modifier
                         .size(size)
-                        .semantics { contentDescription = description?.invoke() ?: label },
+                        .semantics {
+                            contentDescription = description?.invoke() ?: label
+                            val extra = customActions?.invoke().orEmpty()
+                            if (extra.isNotEmpty()) this.customActions = extra
+                        },
                 shapes = IconButtonDefaults.shapes(),
                 content = icon,
             )
@@ -376,6 +400,28 @@ internal fun TopBarAction(
                     val capped = Density(density.density, density.fontScale.coerceAtMost(BADGE_MAX_FONT_SCALE))
                     CompositionLocalProvider(LocalDensity provides capped, content = badge)
                 }
+            }
+        }
+    }
+}
+
+private fun Modifier.longPressAction(
+    onLongClick: (() -> Unit)?,
+    haptics: HapticFeedback,
+): Modifier {
+    if (onLongClick == null) return this
+    return pointerInput(onLongClick, haptics) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (down.isConsumed) return@awaitEachGesture
+            if (currentEvent.buttons.isSecondaryPressed) {
+                down.consume()
+                onLongClick()
+                consumeUntilUp()
+            } else if (awaitLongPress(down)) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onLongClick()
+                consumeUntilUp()
             }
         }
     }
