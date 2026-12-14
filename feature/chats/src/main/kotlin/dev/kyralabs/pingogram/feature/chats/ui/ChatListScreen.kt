@@ -328,7 +328,7 @@ private fun BoxScope.ChatsFolderBar(
     onEditFolder: ((folderId: Int?) -> Unit)?,
     space: FolderBarSpace,
     sheetPadding: PaddingValues,
-    atBottom: Boolean,
+    atBottom: Boolean = false,
 ) {
     // The same modifier while the padding is: the bar then skips when only the rows change.
     val barModifier =
