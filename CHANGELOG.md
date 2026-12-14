@@ -13,6 +13,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 - Settings → Chat folders → Folder tabs → "Show tabs at bottom", off by default: on, the folder tabs float at the bottom
   of the chat list, above the navigation bar.
+- Touch and hold Mentions & replies in the Chats header to mark every unread mention as read.
 - Settings → Chat folders → Folder tabs → "Include muted chats", off by default: on, each folder tab's unread
   counter includes muted chats too.
 - Pasting an image, GIF or file into the message field opens the attach preview to send it.
