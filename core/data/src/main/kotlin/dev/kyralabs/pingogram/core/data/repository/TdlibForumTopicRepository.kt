@@ -382,7 +382,7 @@ internal data class TopicCache(
         val forum = forums[chatId] ?: ForumState()
         return copy(
             forums = forums.putting(chatId, forum.copy(observers = forum.observers + 1)),
-            recentUnobserved = recentUnobserved.remove(chatId),
+            recentUnobserved = recentUnobserved.removing(chatId),
         )
     }
 
@@ -398,7 +398,7 @@ internal data class TopicCache(
             }
 
             forum.topics.isEmpty() && forum.next == null -> {
-                copy(forums = forums.removing(chatId), recentUnobserved = recentUnobserved.remove(chatId))
+                copy(forums = forums.removing(chatId), recentUnobserved = recentUnobserved.removing(chatId))
             }
 
             else -> {
@@ -442,11 +442,11 @@ internal data class TopicCache(
         chatId: Long,
         forum: ForumState,
     ): TopicCache {
-        var nextRecent = recentUnobserved.remove(chatId).add(chatId)
+        var nextRecent = recentUnobserved.removing(chatId).adding(chatId)
         var nextForums = forums.putting(chatId, forum)
         if (nextRecent.size > MAX_CACHED_FORUMS) {
             val evicted = nextRecent.first()
-            nextRecent = nextRecent.removeAt(0)
+            nextRecent = nextRecent.removingAt(0)
             nextForums = nextForums.removing(evicted)
         }
         return copy(forums = nextForums, recentUnobserved = nextRecent)

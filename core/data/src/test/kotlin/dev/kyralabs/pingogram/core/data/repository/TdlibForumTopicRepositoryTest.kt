@@ -594,7 +594,8 @@ class TdlibForumTopicRepositoryTest {
                 assertEquals(listOf(2), awaitItem().topics.map { it.id })
             }
 
-            assertEquals(listOf(2), repository.topics(FORUM).first().topics.map { it.id })
+            val cached = repository.topics(FORUM).first()
+            assertEquals(listOf(2), cached.topics.map { it.id })
 
             repeat(MAX_CACHED_FORUMS) { offset ->
                 val otherForum = FORUM - offset - 1
@@ -622,7 +623,8 @@ class TdlibForumTopicRepositoryTest {
 
             repository.loadMore(FORUM)
 
-            assertEquals(listOf(2), repository.topics(FORUM).first().topics.map { it.id })
+            val cached = repository.topics(FORUM).first()
+            assertEquals(listOf(2), cached.topics.map { it.id })
         }
 
     private companion object {
