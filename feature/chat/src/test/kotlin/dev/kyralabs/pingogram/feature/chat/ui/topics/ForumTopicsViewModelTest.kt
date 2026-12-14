@@ -610,7 +610,8 @@ class ForumTopicsViewModelTest {
         runTest {
             chats.setChats(forumChat)
             topics.onLoadMore = {
-                topics.setTopics(FORUM_CHAT, forumTopic(7, "Help"))
+                val name = if (topics.loadRequests.size == 1) "Help" else "Reloaded"
+                topics.setTopics(FORUM_CHAT, forumTopic(7, name))
                 Outcome.Success(Unit)
             }
             val viewModel =
@@ -641,10 +642,9 @@ class ForumTopicsViewModelTest {
 
             viewModel.uiState.test {
                 var content = awaitItem().content
-                while (content !is TopicsContent.Content) {
+                while ((content as? TopicsContent.Content)?.topics?.map { it.name } != listOf("Reloaded")) {
                     content = awaitItem().content
                 }
-                assertEquals(listOf("Help"), content.topics.map { it.name })
             }
             assertEquals(2, topics.loadRequests.size)
         }
