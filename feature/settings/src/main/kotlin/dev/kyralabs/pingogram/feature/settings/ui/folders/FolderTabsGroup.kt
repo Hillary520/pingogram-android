@@ -87,7 +87,7 @@ private fun LazyListScope.folderTabSwitches(
             title = stringResource(R.string.settings_folder_tab_counters),
             summary = stringResource(R.string.settings_folder_tab_counters_summary),
             checked = tabs.showFolderTabCounters,
-            shapes = ListItemDefaults.segmentedShapes(3, rows),
+            shapes = ListItemDefaults.segmentedShapes(TAB_COUNTERS_INDEX, rows),
             modifier = Modifier.settingsListRow(this, style),
             onCheckedChange = { onEvent(ChatFoldersEvent.SetShowFolderTabCounters(it)) },
         )
@@ -156,5 +156,6 @@ private const val EDIT_BUTTON = "editFoldersButton"
 private const val TABS_AT_BOTTOM = "folderTabsAtBottom"
 private const val TAB_COUNTERS = "folderTabCounters"
 private const val TAB_COUNTERS_MUTED = "folderTabCountersIncludeMuted"
+private const val TAB_COUNTERS_INDEX = 3
 private const val TAB_ROWS = 4
 private const val TAB_ROWS_WITH_MUTED = 5

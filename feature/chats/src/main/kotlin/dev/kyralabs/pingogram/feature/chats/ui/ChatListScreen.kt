@@ -284,10 +284,7 @@ private fun ChatListBody(
                 // them, and reached first by screen readers.
                 if (showsTabs) {
                     // The same modifier while the padding is: the bar then skips when only the rows change.
-                    val barModifier =
-                        remember(sheetPadding, tabsAtBottom) {
-                            folderBarModifier(sheetPadding, tabsAtBottom)
-                        }
+                    val barModifier = remember(sheetPadding, tabsAtBottom) { folderBarModifier(sheetPadding, tabsAtBottom) }
                     FolderBar(uiState.folderBar, onEvent, onEditFolder, folderBar, barModifier, atBottom = tabsAtBottom)
                 }
                 Box(Modifier.fillMaxSize().folderSwipe(uiState, folderSwitch, neighbours, onEvent)) {
