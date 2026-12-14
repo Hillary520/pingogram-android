@@ -152,6 +152,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Fixed
 
+- Forum topics stay cached when you leave and return, and no longer get stuck loading on a slow network.
 - Incoming and ongoing video call notifications now show as video calls instead of voice calls.
 - Placing a video call now shows the other person's video once they answer instead of staying on your own camera.
 - Incoming audio in calls and voice chats now plays through the speaker or earpiece instead of staying silent.
