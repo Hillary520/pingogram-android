@@ -628,7 +628,10 @@ class ForumTopicsViewModelTest {
                 )
 
             viewModel.uiState.test {
-                while (awaitItem().content !is TopicsContent.Content) Unit
+                var content = awaitItem().content
+                while (content !is TopicsContent.Content) {
+                    content = awaitItem().content
+                }
             }
             assertEquals(1, topics.loadRequests.size)
 
@@ -637,11 +640,11 @@ class ForumTopicsViewModelTest {
             topics.forums.value = emptyMap()
 
             viewModel.uiState.test {
-                var state = awaitItem()
-                while (state.content !is TopicsContent.Content) {
-                    state = awaitItem()
+                var content = awaitItem().content
+                while (content !is TopicsContent.Content) {
+                    content = awaitItem().content
                 }
-                assertEquals(listOf("Help"), (state.content as TopicsContent.Content).topics.map { it.name })
+                assertEquals(listOf("Help"), content.topics.map { it.name })
             }
             assertEquals(2, topics.loadRequests.size)
         }
