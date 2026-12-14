@@ -35,6 +35,7 @@ internal fun LazyListScope.folderTabs(
     style: SettingsListRowStyle,
     onEvent: (ChatFoldersEvent) -> Unit,
 ) {
+    val rows = if (tabs.showFolderTabCounters) TAB_ROWS_WITH_MUTED else TAB_ROWS
     item(key = HEADER_TABS, contentType = HEADER_TABS) {
         SettingsSectionHeader(
             stringResource(R.string.settings_chat_folders_section_tabs),
@@ -47,7 +48,7 @@ internal fun LazyListScope.folderTabs(
     item(key = TAB_STYLE, contentType = TAB_STYLE) {
         FolderTabStyleItem(
             selected = tabs.folderTabStyle,
-            shapes = ListItemDefaults.segmentedShapes(0, TAB_ROWS),
+            shapes = ListItemDefaults.segmentedShapes(0, rows),
             modifier = Modifier.settingsListRow(this, style),
             onSelect = { onEvent(ChatFoldersEvent.SetFolderTabStyle(it)) },
         )
@@ -57,7 +58,7 @@ internal fun LazyListScope.folderTabs(
             title = stringResource(R.string.settings_edit_folders_button),
             summary = stringResource(R.string.settings_edit_folders_button_summary),
             checked = tabs.showEditFoldersButton,
-            shapes = ListItemDefaults.segmentedShapes(1, TAB_ROWS),
+            shapes = ListItemDefaults.segmentedShapes(1, rows),
             modifier = Modifier.settingsListRow(this, style),
             onCheckedChange = { onEvent(ChatFoldersEvent.SetShowEditFoldersButton(it)) },
         )
@@ -67,10 +68,22 @@ internal fun LazyListScope.folderTabs(
             title = stringResource(R.string.settings_folder_tab_counters),
             summary = stringResource(R.string.settings_folder_tab_counters_summary),
             checked = tabs.showFolderTabCounters,
-            shapes = ListItemDefaults.segmentedShapes(TAB_ROWS - 1, TAB_ROWS),
+            shapes = ListItemDefaults.segmentedShapes(2, rows),
             modifier = Modifier.settingsListRow(this, style),
             onCheckedChange = { onEvent(ChatFoldersEvent.SetShowFolderTabCounters(it)) },
         )
+    }
+    if (tabs.showFolderTabCounters) {
+        item(key = TAB_COUNTERS_MUTED, contentType = TAB_SWITCH) {
+            SwitchItem(
+                title = stringResource(R.string.settings_folder_tab_counters_include_muted),
+                summary = stringResource(R.string.settings_folder_tab_counters_include_muted_summary),
+                checked = tabs.folderTabCountersIncludeMuted,
+                shapes = ListItemDefaults.segmentedShapes(rows - 1, rows),
+                modifier = Modifier.settingsListRow(this, style),
+                onCheckedChange = { onEvent(ChatFoldersEvent.SetFolderTabCountersIncludeMuted(it)) },
+            )
+        }
     }
 }
 
@@ -122,4 +135,6 @@ private const val TAB_STYLE = "tabStyle"
 private const val TAB_SWITCH = "tabSwitch"
 private const val EDIT_BUTTON = "editFoldersButton"
 private const val TAB_COUNTERS = "folderTabCounters"
+private const val TAB_COUNTERS_MUTED = "folderTabCountersIncludeMuted"
 private const val TAB_ROWS = 3
+private const val TAB_ROWS_WITH_MUTED = 4

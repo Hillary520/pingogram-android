@@ -27,6 +27,7 @@ import javax.inject.Singleton
  * defaults.
  */
 @Singleton
+@Suppress("TooManyFunctions") // One setter per setting in ChatListSettingsRepository.
 class DataStoreChatListSettingsRepository
     @Inject
     constructor(
@@ -47,6 +48,8 @@ class DataStoreChatListSettingsRepository
                         folderTabStyle = folderTabStyleOf(preferences[FOLDER_TAB_STYLE]) ?: defaults.folderTabStyle,
                         catchUpIncludesMuted = preferences[CATCH_UP_INCLUDES_MUTED] ?: defaults.catchUpIncludesMuted,
                         showFolderTabCounters = preferences[FOLDER_TAB_COUNTERS] ?: defaults.showFolderTabCounters,
+                        folderTabCountersIncludeMuted =
+                            preferences[FOLDER_TAB_COUNTERS_INCLUDE_MUTED] ?: defaults.folderTabCountersIncludeMuted,
                         showDraftsButton = preferences[DRAFTS_BUTTON] ?: defaults.showDraftsButton,
                         showCatchUp = preferences[CATCH_UP] ?: defaults.showCatchUp,
                     )
@@ -81,6 +84,9 @@ class DataStoreChatListSettingsRepository
         override suspend fun setShowFolderTabCounters(show: Boolean): Outcome<Unit> =
             dataStore.save { it[FOLDER_TAB_COUNTERS] = show }
 
+        override suspend fun setFolderTabCountersIncludeMuted(include: Boolean): Outcome<Unit> =
+            dataStore.save { it[FOLDER_TAB_COUNTERS_INCLUDE_MUTED] = include }
+
         override suspend fun setShowDraftsButton(show: Boolean): Outcome<Unit> =
             dataStore.save { it[DRAFTS_BUTTON] = show }
 
@@ -113,5 +119,7 @@ private val CHAT_TYPE_ICONS = booleanPreferencesKey("chat_list.chat_type_icons")
 private val FOLDER_TAB_STYLE = stringPreferencesKey("chat_list.folder_tab_style")
 private val CATCH_UP_INCLUDES_MUTED = booleanPreferencesKey("chat_list.catch_up_includes_muted")
 private val FOLDER_TAB_COUNTERS = booleanPreferencesKey("chat_list.folder_tab_counters")
+private val FOLDER_TAB_COUNTERS_INCLUDE_MUTED =
+    booleanPreferencesKey("chat_list.folder_tab_counters_include_muted")
 private val DRAFTS_BUTTON = booleanPreferencesKey("chat_list.drafts_button")
 private val CATCH_UP = booleanPreferencesKey("chat_list.catch_up")

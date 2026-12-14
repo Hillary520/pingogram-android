@@ -919,10 +919,14 @@ private fun folderTabs(
                 count.unreadUnmutedCount,
                 count.unreadCount > 0,
                 folder.iconName,
+                allUnreadCount = count.unreadCount,
             )
         }
     val main = unread[0]
-    tabs.add(mainPosition.coerceIn(0, folders.size), FolderTab.AllChats(main.unreadUnmutedCount, main.unreadCount > 0))
+    tabs.add(
+        mainPosition.coerceIn(0, folders.size),
+        FolderTab.AllChats(main.unreadUnmutedCount, main.unreadCount > 0, allUnreadCount = main.unreadCount),
+    )
     if (keywordChatCount > 0) tabs.add(FolderTab.KeywordAlerts(keywordChatCount))
     return tabs.toImmutableList()
 }

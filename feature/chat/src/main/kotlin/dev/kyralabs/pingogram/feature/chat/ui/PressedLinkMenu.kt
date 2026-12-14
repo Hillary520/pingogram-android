@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.feature.chat.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -19,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
@@ -61,14 +64,16 @@ internal fun PressedLinkMenu(
 ) {
     val link = lift.link ?: return
     var container by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    HoldPressed(link)
     Box(Modifier.fillMaxSize().onPlaced { container = it }) {
-        // The link keeps a highlight, as a selection has, while its menu is open.
+        // A bot's button shows itself pressed (HoldPressed); a link of a text keeps a highlight on each of its lines,
+        // as a selection has, while its menu is open.
         val highlight = LocalTextSelectionColors.current.backgroundColor
-        Box(
-            Modifier
-                .atWindowBounds(link.bounds) { container }
-                .background(highlight, MaterialTheme.shapes.extraSmall),
-        ) {
+        val shape = MaterialTheme.shapes.extraSmall
+        link.highlight.forEach { box ->
+            Box(Modifier.atWindowBounds(box) { container }.background(highlight, shape))
+        }
+        Box(Modifier.atWindowBounds(link.bounds) { container }) {
             DropdownMenuPopup(expanded = container != null, onDismissRequest = lift::closeLink) {
                 LinkMenuGroup(link.url, maxWidth = menuWidth(link.bounds)) { event ->
                     lift.closeLink()
@@ -76,6 +81,17 @@ internal fun PressedLinkMenu(
                 }
             }
         }
+    }
+}
+
+/** Holds [link]'s button pressed, if it is one ([PressedPart.Link.pressed]), while its menu is open. */
+@Composable
+private fun HoldPressed(link: PressedPart.Link) {
+    val source = link.pressed ?: return
+    DisposableEffect(link) {
+        val press = PressInteraction.Press(link.bounds.size.center)
+        source.tryEmit(press)
+        onDispose { source.tryEmit(PressInteraction.Release(press)) }
     }
 }
 
@@ -104,8 +120,10 @@ private fun LinkMenuGroup(
     maxWidth: Dp,
     onChoose: (ChatEvent) -> Unit,
 ) {
-    val labelPadding = MenuDefaults.DropdownMenuGroupLabelHorizontalPadding
+    // The label's start padding at its end too, as a long address reaches it (Material's end padding is narrower).
     val direction = LocalLayoutDirection.current
+    val labelInset = MenuDefaults.DropdownMenuGroupLabelHorizontalPadding.calculateStartPadding(direction)
+    val labelPadding = PaddingValues(start = labelInset, end = labelInset)
     val address =
         rememberLinkAddress(
             url = url,
@@ -121,7 +139,10 @@ private fun LinkMenuGroup(
         shadowElevation = MenuDefaults.ShadowElevation,
     ) {
         // A set width, as a group's label is otherwise no wider than an item can be; the items then fill the group.
-        MenuDefaults.DropdownMenuGroupLabel(Modifier.width(address.width + labelPadding.horizontal(direction))) {
+        MenuDefaults.DropdownMenuGroupLabel(
+            modifier = Modifier.width(address.width + labelInset * 2),
+            padding = labelPadding,
+        ) {
             Text(address.text, maxLines = ADDRESS_LINES, overflow = TextOverflow.Clip)
         }
         LinkMenuItem(R.string.message_action_open_link, R.drawable.ic_open_in_new, index = 0) {

@@ -87,6 +87,11 @@ sealed interface ChatFoldersEvent {
     data class SetShowFolderTabCounters(
         val show: Boolean,
     ) : ChatFoldersEvent
+
+    /** "Include muted chats" in folder tab counters turned on or off. */
+    data class SetFolderTabCountersIncludeMuted(
+        val include: Boolean,
+    ) : ChatFoldersEvent
 }
 
 /** What the Chat folders page does once. */
