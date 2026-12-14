@@ -177,6 +177,7 @@ internal fun ChatBottomBar(
     onOpenChat: (chatId: Long) -> Unit = {},
     bots: BotInput = BotInput(),
     inline: InlineBotInput = InlineBotInput(),
+    onPasteFiles: (uris: List<String>, isMedia: Boolean) -> Unit = { _, _ -> },
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val kindCrossfade = remember(motionScheme) { stateCrossfade<ComposerUiState>(motionScheme) }
@@ -278,6 +279,7 @@ internal fun ChatBottomBar(
                                     },
                                     fieldHint = inline.state?.takeIf { it.showsPlaceholder }?.placeholder,
                                     botKeyboard = botKeyboard,
+                                    onPasteFiles = onPasteFiles,
                                 )
                             }
                             // A GIF from the panel takes the field's text as its caption, where the GIF tab's bar says.
@@ -364,6 +366,7 @@ private fun Composer(
     onFieldKey: (KeyEvent) -> Boolean = { false },
     fieldHint: String? = null,
     botKeyboard: BotKeyboardInput? = null,
+    onPasteFiles: (uris: List<String>, isMedia: Boolean) -> Unit = { _, _ -> },
 ) {
     val haptics = LocalHapticFeedback.current
     val edit = composer.bar as? ComposerBar.Edit
@@ -411,6 +414,7 @@ private fun Composer(
                         onFieldKey = onFieldKey,
                         hint = fieldHint,
                         botKeyboard = botKeyboard,
+                        onPasteFiles = onPasteFiles,
                     )
                 }
             }
@@ -504,6 +508,7 @@ private fun ComposerPill(
     onFieldKey: (KeyEvent) -> Boolean = { false },
     hint: String? = null,
     botKeyboard: BotKeyboardInput? = null,
+    onPasteFiles: (uris: List<String>, isMedia: Boolean) -> Unit = { _, _ -> },
 ) {
     val hasText = canSend.value
     val keyboardToggle: (@Composable () -> Unit)? =
@@ -514,7 +519,13 @@ private fun ComposerPill(
         onSend = onSend,
         onLink = onLink,
         onFocusChanged = onFocusChanged,
-        modifier = modifier.focusRequester(focusRequester),
+        modifier =
+            modifier
+                .focusRequester(focusRequester)
+                .composerContentReceiver(
+                    enabled = composer.attachOptions.isNotEmpty() && composer.bar !is ComposerBar.Edit,
+                    onReceiveFiles = onPasteFiles,
+                ),
         placeholder = botKeyboard?.placeholder.orEmpty().ifBlank { stringResource(R.string.composer_placeholder) },
         containerColor = pillColor(),
         leadingIcons = { PanelButton(panel, focusRequester) },
