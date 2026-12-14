@@ -31,8 +31,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * The topics of a forum: pages, their order, TDLib's updates, single topics, forgetting a forum nobody observes; and
- * managing them: creating, renaming, closing, pinning and reordering, deleting, hiding General, and the refusals.
+ * The topics of a forum: pages, their order, TDLib's updates, single topics, keeping a bounded cache of recently
+ * viewed forums; and managing them: creating, renaming, closing, pinning and reordering, deleting, hiding General,
+ * and the refusals.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TdlibForumTopicRepositoryTest {
@@ -582,7 +583,7 @@ class TdlibForumTopicRepositoryTest {
         }
 
     @Test
-    fun `a forum nobody observes any more is forgotten`() =
+    fun `retains loaded topics for a recently viewed forum and evicts past the cache limit`() =
         runTest {
             client.on(TdApi.GetForumTopics::class, page(topic(2)))
             val repository = repository()
@@ -590,7 +591,19 @@ class TdlibForumTopicRepositoryTest {
             repository.topics(FORUM).test {
                 awaitItem()
                 repository.loadMore(FORUM)
-                assertEquals(1, awaitItem().topics.size)
+                assertEquals(listOf(2), awaitItem().topics.map { it.id })
+            }
+
+            val cached = repository.topics(FORUM).first()
+            assertEquals(listOf(2), cached.topics.map { it.id })
+
+            repeat(MAX_CACHED_FORUMS) { offset ->
+                val otherForum = FORUM - offset - 1
+                repository.topics(otherForum).test {
+                    awaitItem()
+                    repository.loadMore(otherForum)
+                    assertEquals(1, awaitItem().topics.size)
+                }
             }
 
             assertTrue(
@@ -600,6 +613,18 @@ class TdlibForumTopicRepositoryTest {
                     .topics
                     .isEmpty(),
             )
+        }
+
+    @Test
+    fun `keeps a page loaded while unobserved`() =
+        runTest {
+            client.on(TdApi.GetForumTopics::class, page(topic(2)))
+            val repository = repository()
+
+            repository.loadMore(FORUM)
+
+            val cached = repository.topics(FORUM).first()
+            assertEquals(listOf(2), cached.topics.map { it.id })
         }
 
     private companion object {
