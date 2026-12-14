@@ -50,6 +50,7 @@ class DataStoreChatListSettingsRepository
                         showFolderTabCounters = preferences[FOLDER_TAB_COUNTERS] ?: defaults.showFolderTabCounters,
                         folderTabCountersIncludeMuted =
                             preferences[FOLDER_TAB_COUNTERS_INCLUDE_MUTED] ?: defaults.folderTabCountersIncludeMuted,
+                        folderTabsAtBottom = preferences[FOLDER_TABS_AT_BOTTOM] ?: defaults.folderTabsAtBottom,
                         showDraftsButton = preferences[DRAFTS_BUTTON] ?: defaults.showDraftsButton,
                         showCatchUp = preferences[CATCH_UP] ?: defaults.showCatchUp,
                     )
@@ -87,6 +88,9 @@ class DataStoreChatListSettingsRepository
         override suspend fun setFolderTabCountersIncludeMuted(include: Boolean): Outcome<Unit> =
             dataStore.save { it[FOLDER_TAB_COUNTERS_INCLUDE_MUTED] = include }
 
+        override suspend fun setFolderTabsAtBottom(atBottom: Boolean): Outcome<Unit> =
+            dataStore.save { it[FOLDER_TABS_AT_BOTTOM] = atBottom }
+
         override suspend fun setShowDraftsButton(show: Boolean): Outcome<Unit> =
             dataStore.save { it[DRAFTS_BUTTON] = show }
 
@@ -121,5 +125,6 @@ private val CATCH_UP_INCLUDES_MUTED = booleanPreferencesKey("chat_list.catch_up_
 private val FOLDER_TAB_COUNTERS = booleanPreferencesKey("chat_list.folder_tab_counters")
 private val FOLDER_TAB_COUNTERS_INCLUDE_MUTED =
     booleanPreferencesKey("chat_list.folder_tab_counters_include_muted")
+private val FOLDER_TABS_AT_BOTTOM = booleanPreferencesKey("chat_list.folder_tabs_at_bottom")
 private val DRAFTS_BUTTON = booleanPreferencesKey("chat_list.drafts_button")
 private val CATCH_UP = booleanPreferencesKey("chat_list.catch_up")

@@ -48,6 +48,7 @@ internal fun FolderBar(
     onEditFolder: ((folderId: Int?) -> Unit)?,
     space: FolderBarSpace,
     modifier: Modifier = Modifier,
+    atBottom: Boolean = false,
 ) {
     val gap = MaterialTheme.spacing.small
     Box(
@@ -59,18 +60,23 @@ internal fun FolderBar(
                 isTraversalGroup = true
                 traversalIndex = -1f
             },
-        contentAlignment = Alignment.TopCenter,
+        contentAlignment = if (atBottom) Alignment.BottomCenter else Alignment.TopCenter,
     ) {
         Box(
             Modifier
                 .widthIn(max = MaterialTheme.sizes.contentMaxWidth)
                 .fillMaxWidth()
-                // Its inset above and its height: the same as its height and the gap below it, where the rows start.
+                // Its inset and height: the same room the list leaves at that edge so the rows clear the bar.
                 .layout { measurable, constraints ->
                     val placeable = measurable.measure(constraints)
                     space.extra = placeable.height.toDp()
                     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-                }.padding(start = gap, top = gap, end = gap),
+                }.padding(
+                    start = gap,
+                    top = if (atBottom) 0.dp else gap,
+                    end = gap,
+                    bottom = if (atBottom) gap else 0.dp,
+                ),
         ) {
             FolderTabs(
                 tabs = state.tabs,
@@ -89,12 +95,18 @@ internal fun FolderBar(
 internal const val FOLDER_BAR_TEST_TAG = "folder_bar"
 
 /**
- * How much more room the lists leave at their top for the [FolderBar] above them: written as the bar is measured, read
- * when the lists measure ([below]), so the bar's height reaches them without composing them again.
+ * How much more room the lists leave at their edge for the [FolderBar]: written as the bar is measured, read
+ * when the lists measure ([padding]), so the bar's height reaches them without composing them again.
  */
 @Stable
 internal class FolderBarSpace {
     var extra: Dp by mutableStateOf(0.dp)
+
+    /** [padding] with the bar's room added at the top or bottom ([atBottom]), read when asked. */
+    fun padding(
+        padding: PaddingValues,
+        atBottom: Boolean = false,
+    ): PaddingValues = if (atBottom) AboveFolderBar(padding, this) else BelowFolderBar(padding, this)
 
     /** [padding] with the bar's room added to its top, read when asked. */
     fun below(padding: PaddingValues): PaddingValues = BelowFolderBar(padding, this)
@@ -107,6 +119,21 @@ private class BelowFolderBar(
     override fun calculateTopPadding(): Dp = padding.calculateTopPadding() + space.extra
 
     override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding()
+
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+        padding.calculateLeftPadding(layoutDirection)
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+        padding.calculateRightPadding(layoutDirection)
+}
+
+private class AboveFolderBar(
+    private val padding: PaddingValues,
+    private val space: FolderBarSpace,
+) : PaddingValues {
+    override fun calculateTopPadding(): Dp = padding.calculateTopPadding()
+
+    override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding() + space.extra
 
     override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
         padding.calculateLeftPadding(layoutDirection)

@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.chats.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -267,11 +268,14 @@ private fun ChatListBody(
     val folderLists = remember { FolderLists() }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val showsTabs = uiState.kind == ChatListKind.Chats && uiState.folderTabs.isNotEmpty()
+    val tabsAtBottom = LocalChatSwipes.current.folderTabsAtBottom
     val folderBar = remember { FolderBarSpace() }
     ContentSheet(innerPadding, Modifier.consumeWindowInsets(innerPadding)) { sheetPadding ->
-        // Below the folder bar while it shows, read in the layout phase (FolderBarSpace).
+        // Leaves room for the folder bar above or below, read in the layout phase (FolderBarSpace).
         val listPadding =
-            remember(sheetPadding, showsTabs) { if (showsTabs) folderBar.below(sheetPadding) else sheetPadding }
+            remember(sheetPadding, showsTabs, tabsAtBottom) {
+                if (showsTabs) folderBar.padding(sheetPadding, tabsAtBottom) else sheetPadding
+            }
         Column(Modifier.fillMaxSize()) {
             // Takes no room while it shows nothing.
             Box(Modifier.fillMaxWidth().padding(sheetPadding.sidesOnly()), Alignment.TopCenter) { header() }
@@ -280,8 +284,11 @@ private fun ChatListBody(
                 // them, and reached first by screen readers.
                 if (showsTabs) {
                     // The same modifier while the padding is: the bar then skips when only the rows change.
-                    val sides = remember(sheetPadding) { Modifier.padding(sheetPadding.sidesOnly()) }
-                    FolderBar(uiState.folderBar, onEvent, onEditFolder, folderBar, sides)
+                    val barModifier =
+                        remember(sheetPadding, tabsAtBottom) {
+                            folderBarModifier(sheetPadding, tabsAtBottom)
+                        }
+                    FolderBar(uiState.folderBar, onEvent, onEditFolder, folderBar, barModifier, atBottom = tabsAtBottom)
                 }
                 Box(Modifier.fillMaxSize().folderSwipe(uiState, folderSwitch, neighbours, onEvent)) {
                     folderLists.of(state.selectedFolderId)(
@@ -318,6 +325,19 @@ private fun ChatListBody(
         }
     }
 }
+
+private fun BoxScope.folderBarModifier(
+    sheetPadding: PaddingValues,
+    atBottom: Boolean,
+): Modifier =
+    if (atBottom) {
+        Modifier
+            .align(Alignment.BottomCenter)
+            .padding(sheetPadding.sidesOnly())
+            .padding(bottom = sheetPadding.calculateBottomPadding())
+    } else {
+        Modifier.padding(sheetPadding.sidesOnly())
+    }
 
 /**
  * The story rings ([stories]) and the archive row ([archive], read in the row; none without), then the chats ([items])

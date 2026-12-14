@@ -92,6 +92,11 @@ sealed interface ChatFoldersEvent {
     data class SetFolderTabCountersIncludeMuted(
         val include: Boolean,
     ) : ChatFoldersEvent
+
+    /** "Show tabs at bottom" turned on or off. */
+    data class SetFolderTabsAtBottom(
+        val atBottom: Boolean,
+    ) : ChatFoldersEvent
 }
 
 /** What the Chat folders page does once. */

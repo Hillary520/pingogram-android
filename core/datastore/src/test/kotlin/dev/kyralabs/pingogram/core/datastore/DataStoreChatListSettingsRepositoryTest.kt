@@ -147,6 +147,19 @@ class DataStoreChatListSettingsRepositoryTest {
         }
 
     @Test
+    fun `folder tabs sit at the top until moved to the bottom, and moving them is kept`() =
+        runTest {
+            val store = dataStore()
+            val repository = DataStoreChatListSettingsRepository(store)
+            assertFalse(repository.settings.first().folderTabsAtBottom)
+
+            assertEquals(Outcome.Success(Unit), repository.setFolderTabsAtBottom(true))
+
+            assertEquals(ChatListSettings(folderTabsAtBottom = true), repository.settings.first())
+            assertTrue(DataStoreChatListSettingsRepository(store).settings.first().folderTabsAtBottom)
+        }
+
+    @Test
     fun `the drafts button shows until it is turned off, and turning it off is kept`() =
         runTest {
             val store = dataStore()

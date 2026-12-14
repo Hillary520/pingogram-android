@@ -25,7 +25,8 @@ import javax.inject.Inject
  * rows show the kind of chat before its name ([chatTypeIcons], "Chat type icons", on by default), what the folder
  * tabs show ([folderTabStyle], "Folder tabs", their names by default), and whether they show their unread counts
  * ([folderCounters], "Unread counters", on by default), whether those counters include muted chats
- * ([folderCountersIncludeMuted], off by default), and whether the header offers Drafts ([draftsButton],
+ * ([folderCountersIncludeMuted], off by default), whether the folder tabs sit at the bottom of the chat list
+ * ([folderTabsAtBottom], off by default), and whether the header offers Drafts ([draftsButton],
  * Settings → Chats → "Drafts button", on by default), and whether rows are compact ([compact], Settings → Chats →
  * "Compact chat list", off by default, `REQUIREMENTS.md` FR-X19).
  */
@@ -39,6 +40,7 @@ data class ChatSwipes(
     val folderTabStyle: FolderTabStyle = FolderTabStyle.Text,
     val folderCounters: Boolean = true,
     val folderCountersIncludeMuted: Boolean = false,
+    val folderTabsAtBottom: Boolean = false,
     val draftsButton: Boolean = true,
     val compact: Boolean = false,
 )
@@ -71,6 +73,7 @@ class ChatSwipesViewModel
                     folderTabStyle = settings.folderTabStyle,
                     folderCounters = settings.showFolderTabCounters,
                     folderCountersIncludeMuted = settings.folderTabCountersIncludeMuted,
+                    folderTabsAtBottom = settings.folderTabsAtBottom,
                     draftsButton = settings.showDraftsButton,
                     compact = compact,
                 )

@@ -97,6 +97,19 @@ class ChatFoldersScreenTest {
     }
 
     @Test
+    fun `the Show tabs at bottom row is a switch, off at first, whose tap moves tabs to bottom`() {
+        setScreen()
+
+        scrollTo("folderTabsAtBottom")
+        switchRow(R.string.settings_folder_tabs_at_bottom)
+            .assert(off())
+            .assert(hasText(string(R.string.settings_folder_tabs_at_bottom_summary)))
+            .performClick()
+
+        assertEquals(listOf(ChatFoldersEvent.SetFolderTabsAtBottom(true)), events)
+    }
+
+    @Test
     fun `the Unread counters row is a switch, on at first, whose tap hides the counts`() {
         setScreen()
 

@@ -95,6 +95,17 @@ class ChatSwipesViewModelTest {
         }
 
     @Test
+    fun `follows whether the folder tabs sit at the bottom`() =
+        runTest {
+            ChatSwipesViewModel(settings, compact).swipes.test {
+                assertEquals(false, awaitItem().folderTabsAtBottom)
+
+                settings.settings.value = ChatListSettings(folderTabsAtBottom = true)
+                assertEquals(ChatSwipes(folderTabsAtBottom = true), awaitItem())
+            }
+        }
+
+    @Test
     fun `follows whether the folder tabs end in Edit folders`() =
         runTest {
             ChatSwipesViewModel(settings, compact).swipes.test {
