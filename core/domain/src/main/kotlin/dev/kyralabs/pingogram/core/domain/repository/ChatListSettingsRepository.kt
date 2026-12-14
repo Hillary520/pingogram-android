@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
  * the drafts ([ChatListSettings.showDraftsButton], on by default) and Catch-up ([ChatListSettings.showCatchUp], on by
  * default).
  */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions") // One setter per setting.
 interface ChatListSettingsRepository {
     /** The settings, then every change. Never fails: unreadable settings read as the defaults. */
     val settings: Flow<ChatListSettings>
