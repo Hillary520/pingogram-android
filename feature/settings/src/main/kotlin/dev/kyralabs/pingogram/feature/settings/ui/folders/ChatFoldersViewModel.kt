@@ -114,6 +114,10 @@ class ChatFoldersViewModel
                 is ChatFoldersEvent.SetFolderTabCountersIncludeMuted -> {
                     saveTabs { setFolderTabCountersIncludeMuted(event.include) }
                 }
+
+                is ChatFoldersEvent.SetFolderTabsAtBottom -> {
+                    saveTabs { setFolderTabsAtBottom(event.atBottom) }
+                }
             }
         }
 

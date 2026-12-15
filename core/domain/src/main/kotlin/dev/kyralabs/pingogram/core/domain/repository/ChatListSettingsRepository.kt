@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.Flow
  * folders ([ChatListSettings.folderTabStyle], their names by default), whether Catch-up takes muted chats and
  * channels too ([ChatListSettings.catchUpIncludesMuted], off by default), and whether the folder tabs show their
  * unread counts ([ChatListSettings.showFolderTabCounters], on by default) and include muted chats in those counts
- * ([ChatListSettings.folderTabCountersIncludeMuted], off by default), and whether the Chats tab's header offers
+ * ([ChatListSettings.folderTabCountersIncludeMuted], off by default), whether the folder tabs sit at the bottom of
+ * the chat list ([ChatListSettings.folderTabsAtBottom], off by default), and whether the Chats tab's header offers
  * the drafts ([ChatListSettings.showDraftsButton], on by default) and Catch-up ([ChatListSettings.showCatchUp], on by
  * default).
  */
@@ -52,6 +53,9 @@ interface ChatListSettingsRepository {
     /** Saves whether the folder tabs' unread counts include muted chats; fails as [setShowStories] does. */
     suspend fun setFolderTabCountersIncludeMuted(include: Boolean): Outcome<Unit>
 
+    /** Saves whether the folder tabs sit at the bottom of the chat list; fails as [setShowStories] does. */
+    suspend fun setFolderTabsAtBottom(atBottom: Boolean): Outcome<Unit>
+
     /** Saves whether the Chats tab's header offers the drafts; fails as [setShowStories] does. */
     suspend fun setShowDraftsButton(show: Boolean): Outcome<Unit>
 
@@ -69,7 +73,8 @@ interface ChatListSettingsRepository {
  * each folder tab shows: its name, its icon and name, or its icon alone. Catch-up (`docs/DESIGN_SYSTEM.md` §6
  * "Catch-up") leaves muted chats and channels out unless [catchUpIncludesMuted]. While [showFolderTabCounters] is
  * off, the folder tabs show no unread counts (`REQUIREMENTS.md` FR-X10); while it is on, they count only unmuted
- * chats unless [folderTabCountersIncludeMuted]. While [showDraftsButton] is off, the Chats
+ * chats unless [folderTabCountersIncludeMuted]. While [folderTabsAtBottom] is on, the folder tabs float at the
+ * bottom of the chat list, above the navigation bar. While [showDraftsButton] is off, the Chats
  * tab's header has no Drafts button (FR-X16). While [showCatchUp] is off, the header has no Catch-up chip, however
  * many chats there are to catch up on.
  */
@@ -84,6 +89,7 @@ data class ChatListSettings(
     val catchUpIncludesMuted: Boolean = false,
     val showFolderTabCounters: Boolean = true,
     val folderTabCountersIncludeMuted: Boolean = false,
+    val folderTabsAtBottom: Boolean = false,
     val showDraftsButton: Boolean = true,
     val showCatchUp: Boolean = true,
 )
